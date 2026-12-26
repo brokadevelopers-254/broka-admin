@@ -150,10 +150,24 @@ export function RecordDetail({ resource, resourceId }: { resource: DetailResourc
         headers: { "Content-Type": "application/json", "Idempotency-Key": idempotencyKey },
         body: JSON.stringify(reason.trim() ? { reason: reason.trim() } : {}),
       });
-      const payload = (await response.json().catch(() => ({}))) as { message?: string; changed?: boolean; already_flagged?: boolean; trust_score?: number; trust_band?: string; is_admin?: boolean };
+      const payload = (await response.json().catch(() => ({}))) as {
+        message?: string; changed?: boolean; already_flagged?: boolean; trust_score?: number; trust_band?: string;
+        is_admin?: boolean; approval_required?: boolean; already_admin?: boolean; already_revoked?: boolean;
+        approval?: { id?: string; expires_at?: string };
+      };
       if (!response.ok) throw new Error(payload.message ?? "The BROKA API could not complete this action.");
       setStatus("success");
       void queryClient.invalidateQueries({ queryKey: ["broka-admin"] });
+      // Promotion and offboarding are staged for a second administrator. A 202
+      // means "accepted for review" and must never read as "done".
+      if (payload.approval_required === true) {
+        setMessage(`${ACTION_LABELS[selectedAction]} was submitted for approval by a second authorised administrator. It has NOT been applied yet. Track it in Settings → Approvals${payload.approval?.id ? ` (request ${payload.approval.id})` : ""}.`);
+        return;
+      }
+      if (payload.already_admin === true || payload.already_revoked === true) {
+        setMessage(`${ACTION_LABELS[selectedAction]}: no change was needed — the account was already in that state.`);
+        return;
+      }
       const outcome = payload.changed === true ? "applied" : payload.changed === false ? "was already in that state (no duplicate change)" : "accepted";
       const detail = payload.trust_score !== undefined ? ` Trust score: ${payload.trust_score}${payload.trust_band ? ` (${payload.trust_band})` : ""}.` : payload.is_admin !== undefined ? ` is_admin: ${payload.is_admin}.` : "";
       setMessage(`${ACTION_LABELS[selectedAction]} ${outcome}.${detail} The action is recorded in the audit log.`);

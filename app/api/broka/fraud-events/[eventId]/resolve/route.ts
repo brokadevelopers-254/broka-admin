@@ -7,6 +7,7 @@ import { expireSessionCookies } from "@/lib/auth/cookies";
 import { applyRefreshedCookies, readSessionTokens, type RefreshedTokens } from "@/lib/auth/session-tokens";
 import { readBoundedJsonBody } from "@/lib/http/bounded-body";
 import { requireSameOrigin } from "@/lib/security/csrf";
+import { ADMIN_SECURITY_ERROR_CODES } from "@/lib/api/governance-schemas";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -67,7 +68,9 @@ export async function POST(request: Request, context: { params: Promise<{ eventI
   } catch (error) {
     const status = error instanceof BrokaApiError && error.status ? error.status : 503;
     const message = error instanceof BrokaApiError ? error.message : "The BROKA API could not complete this action.";
-    const response = NextResponse.json({ code: "action_failed", message, request_id: id }, { status, headers: { "X-Request-ID": id } });
+    const apiCode = error instanceof BrokaApiError ? error.apiCode : undefined;
+    const relayed = apiCode && ADMIN_SECURITY_ERROR_CODES.has(apiCode) ? apiCode : undefined;
+    const response = NextResponse.json({ code: relayed ?? "action_failed", message, request_id: id }, { status, headers: { "X-Request-ID": id } });
     return status === 401 ? clearSession(response) : response;
   }
 }

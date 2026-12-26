@@ -3,9 +3,10 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
-import { fetchAdminIdentity, isRefreshRejected, refreshAccessToken } from "@/lib/api/auth";
+import { fetchAdminAuthStatus, fetchAdminIdentity, isRefreshRejected, refreshAccessToken } from "@/lib/api/auth";
 import { BrokaApiError } from "@/lib/api/client";
 import { readSessionTokens } from "@/lib/auth/session-tokens";
+import type { AdminAuthStatus } from "@/lib/api/governance-schemas";
 import type { AdminIdentity } from "@/types/broka";
 
 export const getAdminSession = cache(async (): Promise<AdminIdentity | null> => {
@@ -44,3 +45,33 @@ export async function requireAdminSession(): Promise<AdminIdentity> {
   if (!admin) redirect("/login?reason=restricted");
   return admin;
 }
+
+/**
+ * The signed-in administrator's MFA/session state, or null when the deployed
+ * backend has no governance module yet (404) or the token could not be read.
+ * The dashboard uses this to hold a session at the MFA gate until TOTP is
+ * verified; a backend that cannot answer must not lock administrators out.
+ */
+export const getAdminSecurityStatus = cache(async (): Promise<AdminAuthStatus | null> => {
+  const session = await readSessionTokens();
+  if (!session.accessToken) return null;
+  try {
+    return await fetchAdminAuthStatus(session.accessToken);
+  } catch (error) {
+    if (error instanceof BrokaApiError && (error.status === 404 || error.status === 401 || error.status === 403)) return null;
+    throw error;
+  }
+});
+
+export const getAdminUiPreferences = cache(async (): Promise<import("@/lib/api/governance-schemas").UiPreferences | null> => {
+  const session = await readSessionTokens();
+  if (!session.accessToken) return null;
+  try {
+    const { getAdminResource } = await import("@/lib/api/admin");
+    const out = await getAdminResource("governanceUiPreferences", session.accessToken);
+    return out.preferences;
+  } catch (error) {
+    if (error instanceof BrokaApiError && (error.status === 404 || error.status === 401 || error.status === 403)) return null;
+    return null;
+  }
+});

@@ -1,4 +1,17 @@
 import { z } from "zod";
+import {
+  AdminAuthStatusSchema,
+  AdminSessionsSchema,
+  GovernanceAdministratorsSchema,
+  GovernanceApprovalsSchema,
+  GovernancePermissionCatalogSchema,
+  GovernanceRolesSchema,
+  GovernanceSecuritySettingsSchema,
+  AdminSearchResponseSchema,
+  UiPreferencesOutSchema,
+  PlatformConfigOutSchema,
+  NotificationPrefsOutSchema,
+} from "@/lib/api/governance-schemas";
 
 import {
   CategoriesResponseSchema,
@@ -40,6 +53,19 @@ import {
   ZenoConversationListSchema,
   ZenoStatusSchema,
 } from "@/lib/api/jarvis-schemas";
+import {
+  EscrowProviderAdminSchema,
+  EscrowProvidersListResponseSchema,
+  FeaturedListResponseSchema,
+  InvestigateSearchResponseSchema,
+  MarketplaceListingDetailResponseSchema,
+  MarketplaceListingsResponseSchema,
+  MarketplaceOrderDetailSchema,
+  MarketplaceOrdersResponseSchema,
+  MarketplaceStoreDetailResponseSchema,
+  MarketplaceStoresResponseSchema,
+  RepeatOffendersResponseSchema,
+} from "@/lib/api/marketplace-schemas";
 
 const nullableString = z.string().nullable();
 const isoDate = nullableString;
@@ -109,6 +135,10 @@ export const AdminActionResultSchema = z.object({
   ok: z.boolean().optional(), changed: z.boolean().optional(), already_flagged: z.boolean().optional(),
   user_id: z.string().optional(), trust_score: z.number().optional(), trust_band: z.string().optional(),
   is_admin: z.boolean().optional(), id: z.string().optional(), resolved: z.boolean().optional(),
+  // Administrator promotion/offboarding is staged for two-person approval:
+  // a 202 carries the pending envelope, never a completed change.
+  approval_required: z.boolean().optional(), approval: z.unknown().optional(), message: z.string().optional(),
+  already_admin: z.boolean().optional(), already_revoked: z.boolean().optional(),
 }).passthrough();
 export type AdminActionResult = z.infer<typeof AdminActionResultSchema>;
 
@@ -1287,6 +1317,28 @@ export const AdminResourceSchemas = {
   zenoBriefing: ZenoBriefingSchema,
   zenoConversations: ZenoConversationListSchema,
   zenoConversationDetail: ZenoConversationDetailSchema,
+  adminAuthStatus: AdminAuthStatusSchema,
+  adminAuthSessions: AdminSessionsSchema,
+  governanceAdministrators: GovernanceAdministratorsSchema,
+  governanceRoles: GovernanceRolesSchema,
+  governancePermissionsCatalog: GovernancePermissionCatalogSchema,
+  governanceSecuritySettings: GovernanceSecuritySettingsSchema,
+  governanceApprovals: GovernanceApprovalsSchema,
+  marketplaceStores: MarketplaceStoresResponseSchema,
+  marketplaceStoreDetail: MarketplaceStoreDetailResponseSchema,
+  marketplaceListings: MarketplaceListingsResponseSchema,
+  marketplaceListingDetail: MarketplaceListingDetailResponseSchema,
+  marketplaceFeatured: FeaturedListResponseSchema,
+  marketplaceOrders: MarketplaceOrdersResponseSchema,
+  marketplaceOrderDetail: MarketplaceOrderDetailSchema,
+  marketplaceRepeatOffenders: RepeatOffendersResponseSchema,
+  marketplaceInvestigate: InvestigateSearchResponseSchema,
+  escrowProviders: EscrowProvidersListResponseSchema,
+  escrowProviderDetail: EscrowProviderAdminSchema,
+  adminGlobalSearch: AdminSearchResponseSchema,
+  governanceUiPreferences: UiPreferencesOutSchema,
+  governancePlatformConfig: PlatformConfigOutSchema,
+  governanceNotificationPrefs: NotificationPrefsOutSchema,
 } as const;
 
 export type AdminResourcePayloads = { [K in keyof typeof AdminResourceSchemas]: z.infer<(typeof AdminResourceSchemas)[K]> };

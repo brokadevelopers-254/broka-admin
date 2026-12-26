@@ -94,7 +94,7 @@ const workspaces: Record<string, WorkspaceDefinition> = {
     title: "Payments", eyebrow: "Financial operations", endpoint: "/admin/payments", resource: "payments",
     description: "Normalized cross-provider payment queue. Counts always reflect the whole table, not just the returned page.",
     missing: "Payments endpoint is unavailable.",
-    filters: [{ kind: "select", param: "source", label: "Provider", options: [{ value: "all", label: "All providers" }, { value: "mpesa", label: "M-Pesa" }, { value: "zetupay", label: "ZetuPay" }] }, { kind: "select", param: "status", label: "Status", options: [] }],
+    filters: [{ kind: "search", param: "search", placeholder: "Search reference, phone or payment id" }, { kind: "select", param: "source", label: "Provider", options: [{ value: "all", label: "All providers" }, { value: "mpesa", label: "M-Pesa" }, { value: "zetupay", label: "ZetuPay" }] }, { kind: "select", param: "status", label: "Status", options: [] }],
   },
   "finance-integrity": {
     title: "Finance Integrity", eyebrow: "Financial operations", endpoint: "/admin/finance-integrity", resource: "financeIntegrity",
@@ -122,7 +122,7 @@ const workspaces: Record<string, WorkspaceDefinition> = {
     title: "Audit Logs", eyebrow: "System administration", endpoint: "/admin/audit-logs", resource: "auditLogs",
     description: "Immutable, read-only audit trail, including every administrative mutation performed through this dashboard.",
     missing: "Audit logs endpoint is unavailable.",
-    filters: [{ kind: "search", param: "action", placeholder: "Filter by action" }, { kind: "search", param: "actor_id", placeholder: "Filter by actor id" }, { kind: "search", param: "resource_type", placeholder: "Filter by resource type" }],
+    filters: [{ kind: "search", param: "action", placeholder: "Filter by action" }, { kind: "search", param: "actor_id", placeholder: "Filter by actor id" }, { kind: "search", param: "resource_type", placeholder: "Filter by resource type" }, { kind: "search", param: "resource_id", placeholder: "Filter by record / resource id" }],
   },
   diagnostics: { title: "Diagnostics", eyebrow: "System administration", description: "Live E-Confirm fee-quote probe; no credentials are exposed.", endpoint: "/admin/diagnostics/econfirm", resource: "econfirmDiagnostics", missing: "E-Confirm diagnostics endpoint is unavailable." },
   "diagnostics/client-ip": { title: "Client IP Diagnostics", eyebrow: "System administration", description: "Deployment proxy resolution diagnostics from the authenticated admin endpoint.", endpoint: "/admin/diagnostics/client-ip", resource: "clientIpDiagnostics", missing: "Client IP diagnostics endpoint is unavailable." },

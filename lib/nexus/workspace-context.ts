@@ -110,6 +110,31 @@ const CONTEXTS: readonly Rule[] = [
     },
   },
   {
+    prefixes: ["/stores", "/listings", "/orders", "/deals", "/investigate", "/escrow-providers"],
+    context: {
+      key: "marketplace",
+      label: "Marketplace & Commerce",
+      areas: ["liquidity", "supply", "demand", "sellers", "marketplace"],
+      prompts: [
+        "Which listings are popular but not converting, and what could explain it?",
+        "Which categories show unserved demand or undersupply?",
+        "Are seller reply times slowing down order conversion?",
+      ],
+    },
+  },
+  {
+    prefixes: ["/escrow-providers", "/finance-integrity"],
+    context: {
+      key: "escrow-providers",
+      label: "External Escrow Providers",
+      areas: ["money"],
+      prompts: [
+        "How do payment failures affect external escrow flows?",
+        "Which payment signals show unusual failures this week?",
+      ],
+    },
+  },
+  {
     prefixes: ["/users", "/analytics/users"],
     context: {
       key: "users",

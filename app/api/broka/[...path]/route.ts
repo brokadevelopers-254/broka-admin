@@ -72,7 +72,57 @@ import {
   SenderVerifyInSchema,
   SmsBroadcastInSchema,
 } from "@/lib/api/notification-schemas";
+import {
+  ADMIN_SECURITY_ERROR_CODES,
+  ADMIN_SECURITY_ERROR_MESSAGES,
+  AdminBootstrapSchema,
+  AdminReauthSchema,
+  AdminSessionRevokeSchema,
+  AdminSessionsRevokedSchema,
+  ApprovalDecisionSchema,
+  ApprovalOutcomeSchema,
+  BootstrapInSchema,
+  DecisionInSchema,
+  DirectPermissionsInSchema,
+  MassRestrictInSchema,
+  MfaCodeInSchema,
+  MfaEnrollStartSchema,
+  MfaEnrollVerifySchema,
+  MfaPasswordInSchema,
+  MfaRecoveryCodesSchema,
+  MfaVerifySchema,
+  ReasonOnlyInSchema,
+  ReauthInSchema,
+  RoleAssignInSchema,
+  RoleSaveInSchema,
+  SecuritySettingsInSchema,
+  UiPreferencesInSchema,
+  UiPreferencesOutSchema,
+  AdminProfileInSchema,
+  AdminProfileOutSchema,
+  NotificationPreferencesInSchema,
+  NotificationPrefsOutSchema,
+  AssistantAnswerInSchema,
+  AssistantAnswerOutSchema,
+} from "@/lib/api/governance-schemas";
 
+import {
+  EscrowCreateInSchema,
+  EscrowEditInSchema,
+  EscrowProviderAdminSchema,
+  EscrowReviewInSchema,
+  EscrowStatusInSchema,
+  EscrowStatusOutSchema,
+  FeaturedCreateInSchema,
+  FeaturedMutationOutSchema,
+  FeaturedRemoveInSchema,
+  ListingActionInSchema,
+  ListingActionOutSchema,
+  OrderActionInSchema,
+  OrderActionOutSchema,
+  StoreActionInSchema,
+  StoreActionOutSchema,
+} from "@/lib/api/marketplace-schemas";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
@@ -136,6 +186,8 @@ const EMAIL_ERROR_CODE_SET: ReadonlySet<string> = new Set(EMAIL_ERROR_CODES);
 const NOTIFICATION_ERROR_CODE_SET: ReadonlySet<string> = new Set(NOTIFICATION_ERROR_CODES);
 // A broadcast or sender id: the backend's UUID strings.
 const NOTIFICATION_ID = "[A-Za-z0-9-]{1,64}";
+// A user, approval or session id: one path segment, never a dot segment.
+const RECORD_ID = "[A-Za-z0-9._:-]{1,128}";
 
 const MUTATION_OPERATIONS: MutationOperation[] = [
   {
@@ -165,17 +217,25 @@ const MUTATION_OPERATIONS: MutationOperation[] = [
     responseSchema: AlertSchema,
     requiresIdempotencyKey: true,
   },
+  // A draft is created with server-enforced DB idempotency: the draft, its
+  // audit row and the idempotency record commit in one transaction, so a retry
+  // after a lost answer replays the stored 201 instead of creating a second
+  // draft. The backend requires the key; demand it here too.
   {
     method: "POST",
     pattern: /^admin\/communications$/,
     requestSchema: CommunicationCreateInSchema,
     responseSchema: CommunicationOutSchema,
+    requiresIdempotencyKey: true,
   },
+  // Production cost entry creation has the same transactional idempotency
+  // requirement as communications drafts.
   {
     method: "POST",
     pattern: /^admin\/revenue\/costs\/entries$/,
     requestSchema: ProductionCostEntryInSchema,
     responseSchema: ProductionCostEntryMutationResponseSchema,
+    requiresIdempotencyKey: true,
   },
   {
     method: "PATCH",
@@ -188,6 +248,7 @@ const MUTATION_OPERATIONS: MutationOperation[] = [
     pattern: /^admin\/revenue\/costs\/pricing$/,
     requestSchema: ProductionCostPricingInSchema,
     responseSchema: ProductionCostPricingMutationResponseSchema,
+    requiresIdempotencyKey: true,
   },
   {
     method: "PATCH",
@@ -414,6 +475,237 @@ const MUTATION_OPERATIONS: MutationOperation[] = [
     responseSchema: ZenoDeleteResultSchema,
     errorPolicy: "zeno",
   },
+  // ── Administrator security, MFA and governance (Phase 1) ──────────────────
+  // The /admin/auth/* routes are how an administrator enrolls TOTP, completes
+  // a session challenge, regenerates recovery codes and steps up for a
+  // sensitive action. They are the only admin routes a session may call before
+  // MFA is verified. Every credential travels in the body, never the URL.
+  {
+    method: "POST",
+    pattern: /^admin\/auth\/bootstrap$/,
+    requestSchema: BootstrapInSchema,
+    responseSchema: AdminBootstrapSchema,
+    relayErrorCodes: ADMIN_SECURITY_ERROR_CODES,
+  },
+  {
+    method: "POST",
+    pattern: /^admin\/auth\/mfa\/enroll\/start$/,
+    requestSchema: MfaPasswordInSchema,
+    responseSchema: MfaEnrollStartSchema,
+    relayErrorCodes: ADMIN_SECURITY_ERROR_CODES,
+  },
+  {
+    method: "POST",
+    pattern: /^admin\/auth\/mfa\/enroll\/verify$/,
+    requestSchema: MfaCodeInSchema,
+    responseSchema: MfaEnrollVerifySchema,
+    relayErrorCodes: ADMIN_SECURITY_ERROR_CODES,
+  },
+  {
+    method: "POST",
+    pattern: /^admin\/auth\/mfa\/verify$/,
+    requestSchema: MfaCodeInSchema,
+    responseSchema: MfaVerifySchema,
+    relayErrorCodes: ADMIN_SECURITY_ERROR_CODES,
+  },
+  {
+    method: "POST",
+    pattern: /^admin\/auth\/mfa\/recovery-codes$/,
+    requestSchema: MfaPasswordInSchema,
+    responseSchema: MfaRecoveryCodesSchema,
+    relayErrorCodes: ADMIN_SECURITY_ERROR_CODES,
+  },
+  {
+    method: "POST",
+    pattern: /^admin\/auth\/reauth$/,
+    requestSchema: ReauthInSchema,
+    responseSchema: AdminReauthSchema,
+    relayErrorCodes: ADMIN_SECURITY_ERROR_CODES,
+  },
+  {
+    method: "POST",
+    pattern: new RegExp(`^admin/auth/sessions/${RECORD_ID}/revoke$`),
+    requestSchema: ReasonOnlyInSchema,
+    responseSchema: AdminSessionRevokeSchema,
+    relayErrorCodes: ADMIN_SECURITY_ERROR_CODES,
+  },
+  // Sensitive governance actions are staged for a second administrator and
+  // answer 202 with `approval_required: true`. The response contract accepts
+  // either that pending envelope or an immediate execution, so "accepted for
+  // review" can never be mistaken for "done". Every one demands an idempotency
+  // key: a retry after a lost 202 must not queue a second approval request.
+  {
+    method: "POST",
+    pattern: /^admin\/governance\/roles$/,
+    requestSchema: RoleSaveInSchema,
+    responseSchema: ApprovalOutcomeSchema,
+    requiresIdempotencyKey: true,
+    relayErrorCodes: ADMIN_SECURITY_ERROR_CODES,
+  },
+  {
+    method: "POST",
+    pattern: new RegExp(`^admin/governance/users/${RECORD_ID}/roles$`),
+    requestSchema: RoleAssignInSchema,
+    responseSchema: ApprovalOutcomeSchema,
+    requiresIdempotencyKey: true,
+    relayErrorCodes: ADMIN_SECURITY_ERROR_CODES,
+  },
+  {
+    method: "POST",
+    pattern: new RegExp(`^admin/governance/users/${RECORD_ID}/permissions$`),
+    requestSchema: DirectPermissionsInSchema,
+    responseSchema: ApprovalOutcomeSchema,
+    requiresIdempotencyKey: true,
+    relayErrorCodes: ADMIN_SECURITY_ERROR_CODES,
+  },
+  {
+    method: "POST",
+    pattern: /^admin\/governance\/mass-restrictions$/,
+    requestSchema: MassRestrictInSchema,
+    responseSchema: ApprovalOutcomeSchema,
+    requiresIdempotencyKey: true,
+    relayErrorCodes: ADMIN_SECURITY_ERROR_CODES,
+  },
+  {
+    method: "POST",
+    pattern: /^admin\/governance\/security-settings$/,
+    requestSchema: SecuritySettingsInSchema,
+    responseSchema: ApprovalOutcomeSchema,
+    requiresIdempotencyKey: true,
+    relayErrorCodes: ADMIN_SECURITY_ERROR_CODES,
+  },
+  {
+    method: "POST",
+    pattern: new RegExp(`^admin/governance/approvals/${RECORD_ID}/approve$`),
+    requestSchema: DecisionInSchema,
+    responseSchema: ApprovalOutcomeSchema,
+    requiresIdempotencyKey: true,
+    relayErrorCodes: ADMIN_SECURITY_ERROR_CODES,
+  },
+  {
+    method: "POST",
+    pattern: new RegExp(`^admin/governance/approvals/${RECORD_ID}/reject$`),
+    requestSchema: DecisionInSchema,
+    responseSchema: ApprovalDecisionSchema,
+    requiresIdempotencyKey: true,
+    relayErrorCodes: ADMIN_SECURITY_ERROR_CODES,
+  },
+  {
+    method: "POST",
+    pattern: new RegExp(`^admin/governance/approvals/${RECORD_ID}/cancel$`),
+    requestSchema: DecisionInSchema,
+    responseSchema: ApprovalDecisionSchema,
+    requiresIdempotencyKey: true,
+    relayErrorCodes: ADMIN_SECURITY_ERROR_CODES,
+  },
+  {
+    method: "POST",
+    pattern: new RegExp(`^admin/governance/users/${RECORD_ID}/revoke-sessions$`),
+    requestSchema: ReasonOnlyInSchema,
+    responseSchema: AdminSessionsRevokedSchema,
+    requiresIdempotencyKey: true,
+    relayErrorCodes: ADMIN_SECURITY_ERROR_CODES,
+  },
+
+  // Marketplace and commerce administration (Phase 2).
+  {
+    method: "POST",
+    pattern: new RegExp(`^admin/marketplace/stores/${RECORD_ID}/actions$`),
+    requestSchema: StoreActionInSchema,
+    responseSchema: StoreActionOutSchema,
+    relayErrorCodes: ADMIN_SECURITY_ERROR_CODES,
+  },
+  {
+    method: "POST",
+    pattern: new RegExp(`^admin/marketplace/listings/${RECORD_ID}/actions$`),
+    requestSchema: ListingActionInSchema,
+    responseSchema: ListingActionOutSchema,
+    relayErrorCodes: ADMIN_SECURITY_ERROR_CODES,
+  },
+  {
+    method: "POST",
+    pattern: /^admin\/marketplace\/featured$/,
+    requestSchema: FeaturedCreateInSchema,
+    responseSchema: FeaturedMutationOutSchema,
+    relayErrorCodes: ADMIN_SECURITY_ERROR_CODES,
+  },
+  {
+    method: "POST",
+    pattern: new RegExp(`^admin/marketplace/featured/${RECORD_ID}/remove$`),
+    requestSchema: FeaturedRemoveInSchema,
+    responseSchema: FeaturedMutationOutSchema,
+    relayErrorCodes: ADMIN_SECURITY_ERROR_CODES,
+  },
+  {
+    method: "POST",
+    pattern: new RegExp(`^admin/marketplace/orders/${RECORD_ID}/actions$`),
+    requestSchema: OrderActionInSchema,
+    responseSchema: OrderActionOutSchema,
+    relayErrorCodes: ADMIN_SECURITY_ERROR_CODES,
+  },
+  // Phase 3: personal UI preferences, own display name, and notification
+  // consent preferences. Natural value-idempotency (repeating the same value
+  // writes no duplicate change or consent event).
+  {
+    method: "POST",
+    pattern: /^admin\/governance\/preferences$/,
+    requestSchema: UiPreferencesInSchema,
+    responseSchema: UiPreferencesOutSchema,
+    relayErrorCodes: ADMIN_SECURITY_ERROR_CODES,
+  },
+  {
+    method: "POST",
+    pattern: /^admin\/governance\/profile$/,
+    requestSchema: AdminProfileInSchema,
+    responseSchema: AdminProfileOutSchema,
+    relayErrorCodes: ADMIN_SECURITY_ERROR_CODES,
+  },
+  {
+    method: "POST",
+    pattern: /^admin\/governance\/notification-preferences$/,
+    requestSchema: NotificationPreferencesInSchema,
+    responseSchema: NotificationPrefsOutSchema,
+    relayErrorCodes: ADMIN_SECURITY_ERROR_CODES,
+  },
+  // Deterministic read-only assistant answer from verified backend analytics
+  // (no model call, no state change, question never stored).
+  {
+    method: "POST",
+    pattern: /^admin\/assistant\/ask$/,
+    requestSchema: AssistantAnswerInSchema,
+    responseSchema: AssistantAnswerOutSchema,
+    relayErrorCodes: ADMIN_SECURITY_ERROR_CODES,
+  },
+  // Escrow provider directory (existing backend; two-person status approvals).
+  {
+    method: "POST",
+    pattern: /^admin\/escrow-providers$/,
+    requestSchema: EscrowCreateInSchema,
+    responseSchema: EscrowProviderAdminSchema,
+    requiresIdempotencyKey: true,
+    relayErrorCodes: ADMIN_SECURITY_ERROR_CODES,
+  },
+  {
+    method: "PATCH",
+    pattern: new RegExp(`^admin/escrow-providers/${RECORD_ID}$`),
+    requestSchema: EscrowEditInSchema,
+    responseSchema: EscrowProviderAdminSchema,
+    relayErrorCodes: ADMIN_SECURITY_ERROR_CODES,
+  },
+  {
+    method: "POST",
+    pattern: new RegExp(`^admin/escrow-providers/${RECORD_ID}/review$`),
+    requestSchema: EscrowReviewInSchema,
+    responseSchema: EscrowProviderAdminSchema,
+    relayErrorCodes: ADMIN_SECURITY_ERROR_CODES,
+  },
+  {
+    method: "POST",
+    pattern: new RegExp(`^admin/escrow-providers/${RECORD_ID}/status$`),
+    requestSchema: EscrowStatusInSchema,
+    responseSchema: EscrowStatusOutSchema,
+    relayErrorCodes: ADMIN_SECURITY_ERROR_CODES,
+  },
 ];
 
 // FastAPI's own 422 is {"detail": [{"msg": ...}, ...]}. Its first message is
@@ -430,6 +722,30 @@ function findMutationOperation(method: string, pathWithoutLeadingSlash: string):
   return MUTATION_OPERATIONS.find(
     (op) => op.method === method && op.pattern.test(pathWithoutLeadingSlash)
   ) ?? null;
+}
+
+// An administrator-session challenge (MFA not yet verified, enrollment
+// required, fresh reauthentication needed) is a 403 carrying a stable
+// X-Error-Code. Reads relay it so the dashboard can send the administrator to
+// the right gate instead of showing a dead end as "not authorized".
+async function adminSecurityFailure(upstream: Response, id: string) {
+  const code = upstream.headers.get("x-error-code")?.trim();
+  if (upstream.status !== 403 || !code || !ADMIN_SECURITY_ERROR_CODES.has(code)) return null;
+  let detail: string | undefined;
+  try {
+    const body = (await upstream.clone().json()) as { detail?: unknown };
+    if (typeof body.detail === "string" && body.detail.trim() !== "") detail = body.detail.trim().slice(0, 300);
+  } catch {
+    detail = undefined;
+  }
+  return NextResponse.json(
+    {
+      code,
+      message: detail ?? ADMIN_SECURITY_ERROR_MESSAGES[code] ?? publicErrorMessage(upstream),
+      request_id: id,
+    },
+    { status: 403, headers: { "X-Request-ID": id, "Cache-Control": "no-store" } },
+  );
 }
 
 export async function GET(request: Request, context: { params: Promise<{ path: string[] }> }) {
@@ -521,6 +837,8 @@ export async function GET(request: Request, context: { params: Promise<{ path: s
         const response = await zenoFailureResponse(upstream, id);
         return upstream.status === 401 ? clearSession(response) : response;
       }
+      const securityFailure = await adminSecurityFailure(upstream, id);
+      if (securityFailure) return securityFailure;
       const response = NextResponse.json(
         {
           code: upstream.status === 403 ? "forbidden" : upstream.status === 401 ? "unauthorized" : "upstream_error",
@@ -679,10 +997,11 @@ async function handleMutation(
           // The code is in the body (Email Reply) or in X-Error-Code (the
           // notification routes, whose bodies are FastAPI's {"detail"}).
           const headerCode = upstream.headers.get("x-error-code")?.trim();
-          const bodyCode = typeof errJson.code === "string" ? errJson.code : undefined;
+          const nestedDetail = errJson.detail && typeof errJson.detail === "object" ? (errJson.detail as { code?: unknown; message?: unknown }) : undefined;
+          const bodyCode = typeof errJson.code === "string" ? errJson.code : (nestedDetail && typeof nestedDetail.code === "string" ? nestedDetail.code : undefined);
           const code = bodyCode ?? headerCode;
           const listed = Boolean(code && operation.relayErrorCodes?.has(code));
-          const detail = validationMessage(errJson.detail) ?? (errJson.detail || errJson.message);
+          const detail = validationMessage(errJson.detail) ?? (nestedDetail && typeof nestedDetail.message === "string" ? nestedDetail.message : undefined) ?? (typeof errJson.detail === "string" ? errJson.detail : errJson.message);
           if (typeof detail === "string" && detail.trim() !== "" && (upstream.status < 500 || listed)) {
             upstreamErrDetail = detail.trim().slice(0, 300);
             if (listed) relayedCode = code;

@@ -21,8 +21,14 @@ const TABS: Array<{ id: Tab; label: string; icon: typeof PenSquare }> = [
   { id: "senders", label: "Email senders", icon: MailCheck },
 ];
 
-export function NotificationsWorkspace() {
-  const [tab, setTab] = useState<Tab>("compose");
+export function NotificationsWorkspace({
+  initialTab = "compose",
+  initialChannel = "sms",
+}: {
+  initialTab?: string;
+  initialChannel?: "sms" | "email";
+}) {
+  const [tab, setTab] = useState<Tab>((["compose", "history", "senders"] as const).includes(initialTab as Tab) ? (initialTab as Tab) : "compose");
   const [openId, setOpenId] = useState<string | null>(null);
   const [draft, setDraft] = useState<ComposerDraft | null>(null);
   const config = useNotificationConfig();
@@ -71,7 +77,9 @@ export function NotificationsWorkspace() {
       <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
         {tab === "compose" ? (
           <Composer
+            key={initialChannel}
             config={config.data}
+            initialChannel={initialChannel}
             senders={senders.data?.items ?? []}
             draft={draft}
             onDraftUsed={draftUsed}

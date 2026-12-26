@@ -80,6 +80,26 @@ export const ADMIN_ENDPOINTS: Record<StaticAdminResource, string> = {
   zenoStatus: "/admin/zeno/status",
   zenoBriefing: "/admin/zeno/briefing",
   zenoConversations: "/admin/zeno/conversations",
+  // Administrator security, MFA and governance (Phase 1).
+  adminAuthStatus: "/admin/auth/status",
+  adminAuthSessions: "/admin/auth/sessions",
+  governanceAdministrators: "/admin/governance/administrators",
+  governanceRoles: "/admin/governance/roles",
+  governancePermissionsCatalog: "/admin/governance/permissions-catalog",
+  governanceSecuritySettings: "/admin/governance/security-settings",
+  governanceApprovals: "/admin/governance/approvals",
+  // Marketplace and commerce administration (Phase 2).
+  marketplaceStores: "/admin/marketplace/stores",
+  marketplaceListings: "/admin/marketplace/listings",
+  marketplaceFeatured: "/admin/marketplace/featured",
+  marketplaceOrders: "/admin/marketplace/orders",
+  marketplaceRepeatOffenders: "/admin/marketplace/listings/repeat-offenders",
+  marketplaceInvestigate: "/admin/marketplace/investigate",
+  escrowProviders: "/admin/escrow-providers",
+  adminGlobalSearch: "/admin/search",
+  governanceUiPreferences: "/admin/governance/preferences",
+  governancePlatformConfig: "/admin/governance/platform-config",
+  governanceNotificationPrefs: "/admin/governance/notification-preferences",
 };
 
 const DETAIL_PATTERNS: Array<{ pattern: RegExp; resource: ApiResource }> = [
@@ -90,6 +110,10 @@ const DETAIL_PATTERNS: Array<{ pattern: RegExp; resource: ApiResource }> = [
   { pattern: /^admin\/listings\/([^/]+)$/, resource: "listingDetail" },
   { pattern: /^admin\/disputes\/([^/]+)$/, resource: "disputeDetail" },
   { pattern: /^admin\/stores\/([^/]+)$/, resource: "storeDetail" },
+  { pattern: /^admin\/marketplace\/stores\/([^/]+)$/, resource: "marketplaceStoreDetail" },
+  { pattern: /^admin\/marketplace\/listings\/([^/]+)$/, resource: "marketplaceListingDetail" },
+  { pattern: /^admin\/marketplace\/orders\/([^/]+)$/, resource: "marketplaceOrderDetail" },
+  { pattern: /^admin\/escrow-providers\/([A-Za-z0-9_-]{1,64})$/, resource: "escrowProviderDetail" },
   { pattern: /^admin\/communications\/([^/]+)$/, resource: "communicationDetail" },
   // Static paths under admin/notifications (config, senders) resolve from
   // RESOURCE_BY_PATH first; broadcast ids are UUIDs.
@@ -224,7 +248,21 @@ export async function runVerifiedAdminAction(
   }, accessToken);
   if (!response.ok) {
     const code = response.status === 401 ? "unauthorized" : response.status === 403 ? "forbidden" : response.status === 422 ? "invalid" : "upstream";
-    throw new BrokaApiError(publicErrorMessage(response), response.status, code);
+    // A sensitive action can be refused for a step-up or MFA reason, with a
+    // stable code and a specific message. Relay both so the dashboard can
+    // prompt for reauthentication instead of claiming "not authorized".
+    let detail: string | undefined;
+    let apiCode: string | undefined;
+    try {
+      const body = (await response.json()) as { detail?: unknown; message?: unknown; code?: unknown };
+      if (typeof body.detail === "string" && body.detail.trim()) detail = body.detail.trim().slice(0, 300);
+      else if (typeof body.message === "string" && body.message.trim()) detail = body.message.trim().slice(0, 300);
+      if (typeof body.code === "string" && body.code.trim()) apiCode = body.code.trim();
+    } catch {
+      detail = undefined;
+    }
+    const headerCode = response.headers.get("x-error-code")?.trim();
+    throw new BrokaApiError(detail || publicErrorMessage(response), response.status, code, apiCode ?? (headerCode || undefined));
   }
   const payload = AdminActionResultSchema.safeParse(await parseUnknownJson(response));
   if (!payload.success) {

@@ -47,6 +47,7 @@ type Props = {
   onDraftUsed: () => void;
   onOpenBroadcast: (id: string) => void;
   onManageSenders: () => void;
+  initialChannel?: NotificationChannel;
 };
 
 // A refusal the backend names (not configured, nobody reachable, a bad
@@ -63,8 +64,8 @@ function localInputValue(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-export function Composer({ config, senders, draft, onDraftUsed, onOpenBroadcast, onManageSenders }: Props) {
-  const [channel, setChannel] = useState<NotificationChannel>("sms");
+export function Composer({ config, senders, draft, onDraftUsed, onOpenBroadcast, onManageSenders, initialChannel }: Props) {
+  const [channel, setChannel] = useState<NotificationChannel>(initialChannel ?? "sms");
   const [purpose, setPurpose] = useState<NotificationPurpose>("announcement");
   const [mode, setMode] = useState<"all" | "selected">("all");
   const [picked, setPicked] = useState<Recipient[]>([]);
