@@ -1,8 +1,12 @@
 "use client";
 
 import { Activity, RefreshCw } from "lucide-react";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+
+import { useSearchParams } from "next/navigation";
+
+import { JobsMonitoringPanel } from "@/components/operations/jobs-integrations-workspace";
 
 import { Chip, DataFreshness, PageHeader, Panel, Segmented, toneChip } from "@/components/intelligence/visuals";
 import { ResourceState } from "@/components/ui/primitives";
@@ -365,6 +369,20 @@ function AnomaliesPanel() {
 
 export function OperationsView() {
   const [windowValue, setWindowValue] = useState<OperationWindow>("24");
+  // /operations?focus=jobs opens the dedicated background jobs & task failure
+  // monitor. Synced in an effect so SSR and first client render match.
+  const [showJobsMonitor, setShowJobsMonitor] = useState(false);
+  const searchParams = useSearchParams();
+  const focusParam = searchParams ? searchParams.get("focus") : null;
+  useEffect(() => {
+    function applyFocus() {
+      const raw = focusParam ?? new URLSearchParams(window.location.search).get("focus");
+      if (raw === "jobs") setShowJobsMonitor(true);
+    }
+    applyFocus();
+    window.addEventListener("popstate", applyFocus);
+    return () => window.removeEventListener("popstate", applyFocus);
+  }, [focusParam]);
   const query = useMemo(() => new URLSearchParams({ window_hours: windowValue }), [windowValue]);
   const operations = useAdminResource("operations", query);
   const data = operations.data;
@@ -379,7 +397,19 @@ export function OperationsView() {
         title="Operations"
         description="Whether BROKA is working, and where not: the API, the database, payments, notifications, calls and background work, against the window before."
         meta={<DataFreshness state={operations.isLoading ? "loading" : operations.isError ? "error" : data ? "ready" : "unavailable"} generatedAt={data?.generated_at} windowLabel={`last ${OPERATION_WINDOWS.find((w) => w.value === windowValue)?.label}`} source="GET /admin/operations: ops_samples written by every API process once a minute, and payment, delivery and call rows." />}
-        actions={<Segmented label="Window" value={windowValue} options={[...OPERATION_WINDOWS]} onChange={setWindowValue} />}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              aria-pressed={showJobsMonitor}
+              onClick={() => setShowJobsMonitor((v) => !v)}
+              className={`focus-ring rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${showJobsMonitor ? "border-[#8b75ff]/60 bg-[#8b75ff]/15 text-white" : "border-white/10 bg-white/[0.03] text-slate-300 hover:text-white"}`}
+            >
+              Background jobs &amp; tasks monitor
+            </button>
+            <Segmented label="Window" value={windowValue} options={[...OPERATION_WINDOWS]} onChange={setWindowValue} />
+          </div>
+        }
       />
       {operations.isLoading ? <ResourceState state="loading" message="Reading the operations samples…" /> : operations.isError ? (
         isEndpointMissing(operations.error)
@@ -403,6 +433,7 @@ export function OperationsView() {
             ) : <p>No operations sample has been recorded yet. Each API process writes one a minute once the upgraded API runs; payments, chat delivery and calls are read from their own records meanwhile.</p>}
           </section>
           <div className="spectrum-line" aria-hidden="true" />
+          {showJobsMonitor ? <div className="deck-enter" id="jobs-monitor"><JobsMonitoringPanel /></div> : null}
           <div className="deck-enter"><AnomaliesPanel /></div>
           <div className="deck-stagger space-y-6">
             {data.sections.map((section) => {

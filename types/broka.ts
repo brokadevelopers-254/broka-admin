@@ -25,7 +25,9 @@ export type ApiResource =
   | "marketplaceStores" | "marketplaceStoreDetail" | "marketplaceListings" | "marketplaceListingDetail"
   | "marketplaceFeatured" | "marketplaceOrders" | "marketplaceOrderDetail" | "marketplaceRepeatOffenders"
   | "marketplaceInvestigate" | "escrowProviders" | "escrowProviderDetail"
-  | "adminGlobalSearch" | "governanceUiPreferences" | "governancePlatformConfig" | "governanceNotificationPrefs";
+  | "adminGlobalSearch" | "governanceUiPreferences" | "governancePlatformConfig" | "governanceNotificationPrefs"
+  | "intelligenceWorkspace" | "intelligenceHistorical" | "integrationHealth" | "operationsJobs"
+  | "deliverySummary" | "marketplaceConversations" | "marketplaceConversationThread";
 
 export type StaticAdminResource = Exclude<
   ApiResource,

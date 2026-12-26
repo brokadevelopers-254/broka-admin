@@ -100,6 +100,14 @@ export const ADMIN_ENDPOINTS: Record<StaticAdminResource, string> = {
   governanceUiPreferences: "/admin/governance/preferences",
   governancePlatformConfig: "/admin/governance/platform-config",
   governanceNotificationPrefs: "/admin/governance/notification-preferences",
+  // Analytics, communications, operational intelligence and oversight (Phase 4).
+  intelligenceWorkspace: "/admin/intelligence/workspace",
+  intelligenceHistorical: "/admin/intelligence/historical",
+  integrationHealth: "/admin/health/integrations",
+  operationsJobs: "/admin/operations/jobs",
+  deliverySummary: "/admin/delivery/summary",
+  marketplaceConversations: "/admin/marketplace/conversations",
+  marketplaceConversationThread: "/admin/marketplace/conversations/thread",
 };
 
 const DETAIL_PATTERNS: Array<{ pattern: RegExp; resource: ApiResource }> = [

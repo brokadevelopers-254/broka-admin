@@ -8,6 +8,7 @@ import { useAdminCommunicationDetail, useAdminCommunications } from "@/hooks/use
 import { useNotificationHistory } from "@/hooks/use-notifications";
 import { ResourceState, StatusBadge } from "@/components/ui/primitives";
 import { DeliveryEvidenceGrid } from "@/components/dashboard/communications/delivery-evidence";
+import { CrossChannelDeliverySummary } from "@/components/dashboard/communications/cross-channel-delivery-summary";
 import { CommunicationDetailDialog } from "@/components/dashboard/communications/communication-detail-dialog";
 import { WorkerDiagnosticsDialog } from "@/components/dashboard/communications/worker-diagnostics-dialog";
 import { BroadcastDrawer } from "@/components/notifications/broadcast-drawer";
@@ -199,6 +200,8 @@ export function DeliveryMonitoringPanel() {
         </button>
       </div>
 
+      <CrossChannelDeliverySummary />
+
       <SmsEmailDeliveryBoard onOpen={setOpenBroadcast} />
 
       <section className="nx-panel space-y-4 p-5" aria-label="Push and in-app delivery monitoring">
@@ -288,7 +291,9 @@ export function DeliveryMonitoringPanel() {
           <BellRing size={16} className="mt-0.5 shrink-0 text-[#c9beff]" aria-hidden="true" />
           <div>
             <p className="font-semibold text-slate-100">Browser Web Push notifications</p>
-            <p className="mt-0.5 text-slate-400">Browser Web Push delivers operational alerts (not broadcast campaigns) to opted-in browser subscriptions via the web-push worker. Provider acceptance is recorded per attempt; failed endpoints are revoked automatically. Check subscription consent and browser registration health in Settings.</p>
+            <p className="mt-0.5 text-slate-400">
+              Browser Web Push carries both broadcast campaigns and transactional / operational alerts to opted-in browser subscriptions via the web-push worker. Push-service acceptance is recorded per attempt and is not proof a browser displayed or opened the message (open events appear under Read / opened above). Failed endpoints are revoked automatically, and subscription consent is checked before every send.
+            </p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
