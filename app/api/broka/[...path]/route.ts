@@ -10,8 +10,12 @@ import { readBoundedJsonBody } from "@/lib/http/bounded-body";
 import { requireSameOrigin } from "@/lib/security/csrf";
 import {
   AlertAcknowledgeInSchema,
+  AlertAssignInSchema,
   AlertCreateInSchema,
+  AlertEvaluationResultSchema,
+  AlertResolveInSchema,
   AlertSchema,
+  SnapshotCaptureOutSchema,
   AudiencePreviewInSchema,
   AudiencePreviewOutSchema,
   CommunicationCreateInSchema,
@@ -211,11 +215,38 @@ const MUTATION_OPERATIONS: MutationOperation[] = [
     requiresIdempotencyKey: true,
   },
   {
+    // Resolution is naturally idempotent on the backend; notes/reason are
+    // optional and validated against the strict body schema.
     method: "POST",
     pattern: /^admin\/alerts\/([A-Za-z0-9._-]+)\/resolve$/,
-    requestSchema: null,
+    requestSchema: AlertResolveInSchema,
     responseSchema: AlertSchema,
-    requiresIdempotencyKey: true,
+    requiresIdempotencyKey: false,
+  },
+  {
+    // Assignment overwrites one column with a validated admin id (or null to
+    // unassign): repeating the same value produces the same state.
+    method: "POST",
+    pattern: /^admin\/alerts\/([A-Za-z0-9._-]+)\/assign$/,
+    requestSchema: AlertAssignInSchema,
+    responseSchema: AlertSchema,
+    requiresIdempotencyKey: false,
+  },
+  {
+    // Runs the deduplicating operational alert checks. Safe to re-run.
+    method: "POST",
+    pattern: /^admin\/alerts\/evaluate$/,
+    requestSchema: null,
+    responseSchema: AlertEvaluationResultSchema,
+    requiresIdempotencyKey: false,
+  },
+  {
+    // Idempotent upsert of today's UTC platform snapshot (one row per day).
+    method: "POST",
+    pattern: /^admin\/intelligence\/snapshots\/capture$/,
+    requestSchema: null,
+    responseSchema: SnapshotCaptureOutSchema,
+    requiresIdempotencyKey: false,
   },
   // A draft is created with server-enforced DB idempotency: the draft, its
   // audit row and the idempotency record commit in one transaction, so a retry

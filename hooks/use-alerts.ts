@@ -1,14 +1,21 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { AdminRequestError } from "@/hooks/use-admin-resource";
-import { AlertListResponseSchema, type AlertListResponse } from "@/lib/api/schemas";
+import {
+  AlertEvaluationResultSchema,
+  AlertListResponseSchema,
+  type AlertEvaluationResult,
+  type AlertListResponse,
+} from "@/lib/api/schemas";
 
 export type AlertFilters = {
   status?: string;
   severity?: string;
   kind?: string;
+  source?: string;
+  assigned_to?: string;
   limit?: number;
   offset?: number;
 };
@@ -20,6 +27,8 @@ export function buildAlertListParams(filters: AlertFilters = {}): URLSearchParam
   if (filters.status) params.set("status", filters.status);
   if (filters.severity && filters.severity !== "all") params.set("severity", filters.severity);
   if (filters.kind?.trim()) params.set("kind", filters.kind.trim());
+  if (filters.source && filters.source !== "all") params.set("source", filters.source.trim());
+  if (filters.assigned_to && filters.assigned_to !== "all") params.set("assigned_to", filters.assigned_to);
   params.set("limit", String(filters.limit ?? 50));
   params.set("offset", String(filters.offset ?? 0));
   return params;
@@ -42,6 +51,9 @@ export function useAdminAlerts(filters: AlertFilters = {}, enabled = true) {
     queryKey: ["broka-admin", "alerts", query.toString()],
     enabled,
     queryFn: ({ signal }) => fetchAlertList(query, signal),
+    // Keep the previous page on screen during filter changes so the filter
+    // bar (and keyboard focus on the <select> being changed) never unmounts.
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -54,16 +66,26 @@ export function useUnreadAlerts(enabled = true) {
   });
 }
 
-async function postAlertAction(path: string, body: unknown, idempotencyKey: string) {
+async function postAlertAction(path: string, body?: unknown, idempotencyKey?: string): Promise<Record<string, unknown>> {
+  const headers: Record<string, string> = {};
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (idempotencyKey) headers["X-Idempotency-Key"] = idempotencyKey;
   const response = await fetch(path, {
     method: "POST",
     credentials: "same-origin",
-    headers: { "Content-Type": "application/json", "X-Idempotency-Key": idempotencyKey },
+    headers: Object.keys(headers).length ? headers : undefined,
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const payload = (await response.json().catch(() => ({}))) as { message?: string; code?: string };
   if (!response.ok) throw new AdminRequestError(payload.message ?? "The alert action could not be completed.", response.status, payload.code);
-  return payload;
+  return payload as Record<string, unknown>;
+}
+
+function invalidateAlertCaches(queryClient: ReturnType<typeof useQueryClient>) {
+  void queryClient.invalidateQueries({ queryKey: ["broka-admin", "alerts"] });
+  // A separate key, not a child of "alerts": the header badge kept the
+  // old unread count until the next poll.
+  void queryClient.invalidateQueries({ queryKey: ["broka-admin", "alerts-unread"] });
 }
 
 function newIdempotencyKey(): string {
@@ -80,29 +102,41 @@ export function useAcknowledgeAlert() {
         reason?.trim() ? { reason: reason.trim() } : {},
         newIdempotencyKey(),
       ),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["broka-admin", "alerts"] });
-      // A separate key, not a child of "alerts": the header badge kept the
-      // old unread count until the next poll.
-      void queryClient.invalidateQueries({ queryKey: ["broka-admin", "alerts-unread"] });
-    },
+    onSuccess: () => invalidateAlertCaches(queryClient),
   });
 }
 
 export function useResolveAlert() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id }: { id: number }) =>
-      postAlertAction(
-        `/api/broka/admin/alerts/${encodeURIComponent(id)}/resolve`,
-        undefined,
-        newIdempotencyKey(),
-      ),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["broka-admin", "alerts"] });
-      // A separate key, not a child of "alerts": the header badge kept the
-      // old unread count until the next poll.
-      void queryClient.invalidateQueries({ queryKey: ["broka-admin", "alerts-unread"] });
+    // Resolution is naturally idempotent on the backend (resolving an already
+    // resolved alert is a no-op), so no idempotency header is required.
+    mutationFn: ({ id, notes, reason }: { id: number; notes?: string; reason?: string }) => {
+      const body: Record<string, string> = {};
+      if (notes?.trim()) body.notes = notes.trim();
+      if (reason?.trim()) body.reason = reason.trim();
+      return postAlertAction(`/api/broka/admin/alerts/${encodeURIComponent(id)}/resolve`, body);
     },
+    onSuccess: () => invalidateAlertCaches(queryClient),
+  });
+}
+
+export function useAssignAlert() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, assignee_id }: { id: number; assignee_id: string | null }) =>
+      postAlertAction(`/api/broka/admin/alerts/${encodeURIComponent(id)}/assign`, { assignee_id }),
+    onSuccess: () => invalidateAlertCaches(queryClient),
+  });
+}
+
+export function useEvaluateAlerts() {
+  const queryClient = useQueryClient();
+  return useMutation<AlertEvaluationResult>({
+    mutationFn: async () => {
+      const payload = await postAlertAction("/api/broka/admin/alerts/evaluate", {});
+      return AlertEvaluationResultSchema.parse(payload);
+    },
+    onSuccess: () => invalidateAlertCaches(queryClient),
   });
 }

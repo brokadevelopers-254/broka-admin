@@ -62,13 +62,18 @@ export const PRIMARY_NAV_GROUPS: readonly NavGroupSpec[] = [
     key: "communications",
     label: "Communications",
     icon: "megaphone",
+    // Eight unified Communications Centre destinations (spec 4.3). Each opens
+    // the right tab/channel inside /communications, with existing email reply
+    // and standalone broadcast tools kept directly reachable too.
     items: [
-      { label: "Customer support", href: "/complaints?queue=all", icon: "messageWarning", permissions: ["can_view_feedback", "can_manage_feedback"] },
-      { label: "SMS", href: "/notifications?channel=sms", icon: "messageSquare", permissions: ["can_view_admin_broadcasts"] },
-      { label: "Email", href: "/notifications?channel=email", icon: "mail", permissions: ["can_view_admin_broadcasts"] },
-      { label: "Push notifications", href: "/communications?channel=push", icon: "radio", permissions: ["can_view_communications", "can_manage_communications"] },
+      { label: "Customer support", href: "/communications?tab=support", icon: "messageWarning", permissions: ["can_view_feedback", "can_manage_feedback", "can_view_communications"] },
+      { label: "Store & buyer oversight", href: "/communications?tab=oversight", icon: "messageSquare", permissions: ["can_view_store_orders_admin", "can_investigate_store_orders_admin"] },
+      { label: "SMS campaigns", href: "/communications?tab=sms-email&channel=sms", icon: "messageSquare", permissions: ["can_view_admin_broadcasts"] },
+      { label: "Email campaigns", href: "/communications?tab=sms-email&channel=email", icon: "mail", permissions: ["can_view_admin_broadcasts"] },
+      { label: "Browser push notifications", href: "/communications?tab=deliveries&channel=web_push", icon: "bell", permissions: ["can_view_communications", "can_manage_communications"] },
+      { label: "Mobile push notifications", href: "/communications?channel=push", icon: "radio", permissions: ["can_view_communications", "can_manage_communications"] },
       { label: "Platform announcements", href: "/communications?type=announcement", icon: "megaphone", permissions: ["can_view_communications", "can_manage_communications"] },
-      { label: "Delivery monitoring", href: "/communications?tab=deliveries", icon: "gauge", permissions: ["can_view_communications", "can_manage_communications"] },
+      { label: "Delivery failures & diagnostics", href: "/communications?tab=deliveries", icon: "gauge", permissions: ["can_view_communications", "can_manage_communications"] },
       { label: "Email Reply", href: "/email-reply", icon: "mail", permissions: ["can_send_admin_email"] },
       { label: "Broadcast history", href: "/notifications?tab=history", icon: "history", permissions: ["can_view_admin_broadcasts"] },
     ],
@@ -92,7 +97,9 @@ export const PRIMARY_NAV_GROUPS: readonly NavGroupSpec[] = [
     icon: "radar",
     items: [
       { label: "Marketplace intelligence", href: "/market", icon: "radar", permissions: [ADMIN_SUMMARY] },
-      { label: "Business intelligence", href: "/intelligence", icon: "brain", permissions: [ADMIN_SUMMARY] },
+      { label: "Platform intelligence", href: "/intelligence?tab=platform", icon: "radar", permissions: [ADMIN_SUMMARY] },
+      { label: "Historical analytics", href: "/intelligence?tab=historical", icon: "trendingUp", permissions: [ADMIN_SUMMARY] },
+      { label: "Business intelligence", href: "/intelligence?tab=demand", icon: "brain", permissions: [ADMIN_SUMMARY] },
       { label: "Growth", href: "/growth", icon: "trendingUp", permissions: [ADMIN_SUMMARY] },
       { label: "Zeno analytics", href: "/zeno/activity", icon: "bot", permissions: [ADMIN_SUMMARY] },
       { label: "AI savings", href: "/zeno/savings", icon: "cpu", permissions: [ADMIN_SUMMARY] },
