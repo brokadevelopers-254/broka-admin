@@ -72,6 +72,25 @@ const resourcePaths: Record<StaticAdminResource, string> = {
   zenoStatus: "admin/zeno/status",
   zenoBriefing: "admin/zeno/briefing",
   zenoConversations: "admin/zeno/conversations",
+  // Administrator security, MFA and governance (Phase 1).
+  adminAuthStatus: "admin/auth/status",
+  adminAuthSessions: "admin/auth/sessions",
+  governanceAdministrators: "admin/governance/administrators",
+  governanceRoles: "admin/governance/roles",
+  governancePermissionsCatalog: "admin/governance/permissions-catalog",
+  governanceSecuritySettings: "admin/governance/security-settings",
+  governanceApprovals: "admin/governance/approvals",
+  adminGlobalSearch: "admin/search",
+  governanceUiPreferences: "admin/governance/preferences",
+  governancePlatformConfig: "admin/governance/platform-config",
+  governanceNotificationPrefs: "admin/governance/notification-preferences",
+  marketplaceStores: "admin/marketplace/stores",
+  marketplaceListings: "admin/marketplace/listings",
+  marketplaceFeatured: "admin/marketplace/featured",
+  marketplaceOrders: "admin/marketplace/orders",
+  marketplaceRepeatOffenders: "admin/marketplace/listings/repeat-offenders",
+  marketplaceInvestigate: "admin/marketplace/investigate",
+  escrowProviders: "admin/escrow-providers",
 };
 
 export class AdminRequestError extends Error {
@@ -143,7 +162,11 @@ export function useAdminUsers(query: URLSearchParams, enabled = true) {
   });
 }
 
-const DETAIL_PATHS: Record<"userDetail" | "dealDetail" | "listingDetail" | "disputeDetail" | "storeDetail" | "reportDetail" | "feedbackDetail" | "activityUserProfile" | "reportBuilderRunDetail" | "notificationDetail", string> = {
+const DETAIL_PATHS: Record<"userDetail" | "dealDetail" | "listingDetail" | "disputeDetail" | "storeDetail" | "reportDetail" | "feedbackDetail" | "activityUserProfile" | "reportBuilderRunDetail" | "notificationDetail" | "marketplaceStoreDetail" | "marketplaceListingDetail" | "marketplaceOrderDetail" | "escrowProviderDetail", string> = {
+  marketplaceStoreDetail: "admin/marketplace/stores",
+  marketplaceListingDetail: "admin/marketplace/listings",
+  marketplaceOrderDetail: "admin/marketplace/orders",
+  escrowProviderDetail: "admin/escrow-providers",
   activityUserProfile: "admin/activity/users",
   userDetail: "admin/users",
   dealDetail: "admin/deals",

@@ -1,55 +1,115 @@
 "use client";
 
 import {
-  Activity, BadgeDollarSign, BarChart3, Bell, Briefcase, ChevronDown, ChevronLeft, ChevronRight, ClipboardList,
-  Cpu, CornerDownLeft, FileSearch, FileText, Gauge, Home, Landmark, LayoutDashboard, LogOut, Mail, Megaphone, Menu,
-  Microscope, MessageSquareWarning, MoreHorizontal, Network, Orbit, PanelRight, Radar, Radio, Receipt, Search, Settings, ShieldAlert, Store,
-  TrendingUp, Users, X,
+  Activity,
+  BadgeDollarSign,
+  BarChart3,
+  Bell,
+  Brain,
+  Bot,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ClipboardList,
+  Cpu,
+  FileSearch,
+  FileText,
+  Gauge,
+  Handshake,
+  History,
+  Home,
+  KeyRound,
+  Landmark,
+  LayoutDashboard,
+  ListChecks,
+  LogOut,
+  Mail,
+  Megaphone,
+  Menu,
+  MessageSquare,
+  MessageSquareWarning,
+  Microscope,
+  MoreHorizontal,
+  Network,
+  Package,
+  PanelRight,
+  Radar,
+  Receipt,
+  Search,
+  Settings,
+  Shield,
+  ShieldAlert,
+  SlidersHorizontal,
+  Sparkles,
+  Store,
+  TrendingUp,
+  UserX,
+  Users,
+  Workflow,
+  X,
+  type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 
 import { cn, formatRouteLabel } from "@/lib/utils";
-import { JARVIS_SECTIONS, sectionForPath, type JarvisSectionKey } from "@/lib/jarvis/sections";
 import { useUnreadAlerts } from "@/hooks/use-alerts";
 import { useAlertsStream } from "@/hooks/use-alerts-stream";
 import { useAdminResource } from "@/hooks/use-admin-resource";
 import type { AdminIdentity } from "@/types/broka";
+import type { UiPreferences } from "@/lib/api/governance-schemas";
 import { InfoTip } from "@/components/ui/tooltip";
 import { JarvisContextPanel } from "@/components/nexus/jarvis-context";
-import { JarvisNavIcon, JarvisOrbBadge } from "@/components/jarvis/jarvis-orb-badge";
+import { JarvisOrbBadge } from "@/components/jarvis/jarvis-orb-badge";
 import { workspaceContextFor } from "@/lib/nexus/workspace-context";
+import {
+  canSeeNavItem,
+  filterPrimaryNavGroups,
+  flatPrimaryEntries,
+  resolveActiveNavHref,
+  type NavGroupSpec,
+} from "@/lib/navigation/primary";
+import { CommandPalette, rememberRecentRoute } from "@/components/layout/command-palette";
+import { UiPreferencesProvider, useUiPreferences } from "@/components/layout/preferences-context";
 
-type NavEntry = { label: string; href: string; icon: React.ComponentType<{ size?: number; strokeWidth?: number }>; badge?: "complaints" };
-type NavGroup = { label: string; entries: NavEntry[] };
-
-// One icon per Jarvis section. The section list itself lives in lib/jarvis/sections.ts.
-const JARVIS_ICONS: Record<JarvisSectionKey, NavEntry["icon"]> = {
-  command: Orbit,
-  core: Cpu,
-  business: Briefcase,
-  marketplace: Store,
-  trust: ShieldAlert,
-  operations: Activity,
-  studio: Microscope,
-  live: Radio,
+const NAV_ICONS: Record<string, LucideIcon> = {
+  activity: Activity,
+  badgeDollar: BadgeDollarSign,
+  barChart3: BarChart3,
+  bell: Bell,
+  brain: Brain,
+  bot: Bot,
+  clipboardList: ClipboardList,
+  cpu: Cpu,
+  fileSearch: FileSearch,
+  fileText: FileText,
+  gauge: Gauge,
+  handshake: Handshake,
+  history: History,
+  keyRound: KeyRound,
+  landmark: Landmark,
+  layout: LayoutDashboard,
+  listChecks: ListChecks,
+  mail: Mail,
+  megaphone: Megaphone,
+  messageSquare: MessageSquare,
+  messageWarning: MessageSquareWarning,
+  microscope: Microscope,
+  network: Network,
+  radar: Radar,
+  receipt: Receipt,
+  settings: Settings,
+  shield: Shield,
+  shieldAlert: ShieldAlert,
+  sliders: SlidersHorizontal,
+  sparkles: Sparkles,
+  store: Store,
+  trendingUp: TrendingUp,
+  userX: UserX,
+  users: Users,
+  workflow: Workflow,
 };
-
-const navGroups: NavGroup[] = [
-  { label: "Jarvis Mode", entries: JARVIS_SECTIONS.map((section) => ({ label: section.label, href: section.href, icon: JARVIS_ICONS[section.key] })) },
-  { label: "Founder", entries: [{ label: "Command Center", href: "/", icon: LayoutDashboard }, { label: "Intelligence", href: "/intelligence", icon: Radar }, { label: "Growth", href: "/growth", icon: TrendingUp }, { label: "Market Intelligence", href: "/market", icon: Radar }, { label: "Reports", href: "/reports", icon: FileText }, { label: "Report Builder", href: "/reports/builder", icon: FileText }] },
-  { label: "Respond", entries: [{ label: "Complaints", href: "/complaints", icon: MessageSquareWarning, badge: "complaints" }, { label: "Email Reply", href: "/email-reply", icon: Mail }, { label: "Notifications", href: "/notifications", icon: Megaphone }, { label: "Alert Centre", href: "/alerts", icon: Bell }] },
-  { label: "Marketplace", entries: [{ label: "Listings", href: "/listings", icon: Store }, { label: "Deals", href: "/deals", icon: ClipboardList }, { label: "Stores", href: "/stores", icon: Store }] },
-  { label: "Identity", entries: [{ label: "All Users", href: "/users", icon: Users }, { label: "Admins", href: "/users?type=admin", icon: Users }] },
-  { label: "Trust & Safety", entries: [{ label: "Fraud", href: "/fraud", icon: ShieldAlert }, { label: "Disputes", href: "/disputes", icon: FileSearch }] },
-  { label: "Money", entries: [{ label: "Revenue", href: "/revenue", icon: BarChart3 }, { label: "Production Costs", href: "/production-costs", icon: Receipt }, { label: "Payments", href: "/payments", icon: Landmark }, { label: "Finance Integrity", href: "/finance-integrity", icon: BadgeDollarSign }, { label: "Transactions", href: "/transactions", icon: Landmark }] },
-  { label: "Zeno", entries: [{ label: "AI Activity", href: "/zeno/activity", icon: JarvisNavIcon }, { label: "AI Savings", href: "/zeno/savings", icon: JarvisNavIcon }] },
-  { label: "Analytics", entries: [{ label: "Platform", href: "/analytics/platform", icon: BarChart3 }, { label: "Marketplace", href: "/analytics/marketplace", icon: BarChart3 }, { label: "Users", href: "/analytics/users", icon: BarChart3 }] },
-  { label: "System", entries: [{ label: "Service Communications", href: "/communications", icon: Megaphone }, { label: "Operations", href: "/operations", icon: Activity }, { label: "Service Health", href: "/service-health", icon: Gauge }, { label: "Audit Logs", href: "/audit-logs", icon: ClipboardList }, { label: "Diagnostics", href: "/diagnostics", icon: Gauge }, { label: "Events", href: "/events", icon: Activity }, { label: "Workflow Versions", href: "/workflow-versions", icon: Network }, { label: "Settings", href: "/settings", icon: Settings }] },
-];
-
-const allEntries = navGroups.flatMap((group) => group.entries.map((entry) => ({ ...entry, group: group.label })));
 
 type ComplaintBadge = { count: number; urgent: boolean } | null;
 
@@ -75,60 +135,65 @@ function BrandLockup({ compact = false }: { compact?: boolean }) {
   );
 }
 
-function entryIsActive(pathname: string, href: string, currentSearch: string) {
-  const [path, query] = href.split("?");
-  if (pathname !== path) return false;
-  if (query) {
-    const target = new URLSearchParams(query);
-    const current = new URLSearchParams(currentSearch);
-    return Array.from(target.entries()).every(([key, value]) => current.get(key) === value);
-  }
-  return !(path === "/users" && new URLSearchParams(currentSearch).get("type") === "admin");
-}
-
-function RailContent({ onNavigate, complaints, collapsed = false }: { onNavigate?: () => void; complaints: ComplaintBadge; collapsed?: boolean }) {
+function RailContent({
+  groups,
+  onNavigate,
+  complaints,
+  collapsed = false,
+}: {
+  groups: readonly NavGroupSpec[];
+  onNavigate?: () => void;
+  complaints: ComplaintBadge;
+  collapsed?: boolean;
+}) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const currentSearch = searchParams.toString();
+  const flat = useMemo(() => flatPrimaryEntries(groups), [groups]);
+  const activeHref = useMemo(
+    () => resolveActiveNavHref(flat, pathname, currentSearch),
+    [flat, pathname, currentSearch],
+  );
 
-  const activeGroupLabel = useMemo(() => {
-    const found = navGroups.find((group) => group.entries.some((entry) => entryIsActive(pathname, entry.href, currentSearch)));
-    return found?.label ?? "Founder";
-  }, [pathname, currentSearch]);
+  const activeGroupKey = useMemo(() => {
+    const found = groups.find((group) => group.items.some((item) => item.href === activeHref));
+    return found?.key ?? groups[0]?.key ?? "overview";
+  }, [groups, activeHref]);
 
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => ({
-    Founder: true,
-    "Jarvis Mode": true,
-    [activeGroupLabel]: true,
+    overview: true,
+    [activeGroupKey]: true,
   }));
 
   useEffect(() => {
-    setOpenGroups((prev) => (prev[activeGroupLabel] ? prev : { ...prev, [activeGroupLabel]: true }));
-  }, [activeGroupLabel]);
+    setOpenGroups((prev) => (prev[activeGroupKey] ? prev : { ...prev, [activeGroupKey]: true }));
+  }, [activeGroupKey]);
 
-  function toggleGroup(label: string) {
-    setOpenGroups((prev) => ({ ...prev, [label]: !prev[label] }));
+  function toggleGroup(key: string) {
+    setOpenGroups((prev) => ({ ...prev, [key]: !prev[key] }));
   }
 
   return (
     <nav className={cn("scroll-thin flex-1 overflow-y-auto pb-4 pt-2", collapsed ? "px-2" : "px-3")} aria-label="Admin navigation">
-      {navGroups.map((group) => {
-        const hasActive = group.entries.some((entry) => entryIsActive(pathname, entry.href, currentSearch));
-        const isOpen = collapsed || Boolean(openGroups[group.label]) || hasActive;
-        const groupComplaints = group.entries.some((entry) => entry.badge === "complaints") && complaints && complaints.count > 0 ? complaints : null;
+      {groups.map((group) => {
+        const GroupIcon = NAV_ICONS[group.icon] ?? LayoutDashboard;
+        const hasActive = group.items.some((item) => item.href === activeHref);
+        const isOpen = collapsed || Boolean(openGroups[group.key]) || hasActive;
+        const groupComplaints = group.items.some((item) => item.badge === "complaints") && complaints && complaints.count > 0 ? complaints : null;
 
         return (
-          <section key={group.label} className="nx-nav-group">
+          <section key={group.key} className="nx-nav-group">
             {collapsed ? (
               <div className="mx-auto my-2 h-px w-6 bg-white/[0.08]" aria-hidden="true" />
             ) : (
               <button
                 type="button"
-                onClick={() => toggleGroup(group.label)}
+                onClick={() => toggleGroup(group.key)}
                 aria-expanded={isOpen}
-                className="focus-ring flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-[9.5px] font-extrabold uppercase tracking-[0.2em] text-slate-400 transition hover:bg-white/[0.03] hover:text-slate-200"
+                className="focus-ring flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-[9.5px] font-extrabold uppercase tracking-[0.18em] text-slate-400 transition hover:bg-white/[0.03] hover:text-slate-200"
               >
                 <span className="flex min-w-0 items-center gap-2">
+                  <GroupIcon size={12} className="shrink-0 text-slate-500" aria-hidden="true" />
                   <span className="truncate">{group.label}</span>
                   {!isOpen && groupComplaints ? (
                     <span className={cn("h-1.5 w-1.5 rounded-full", groupComplaints.urgent ? "bg-rose-400" : "bg-[#947bff]")} aria-hidden="true" />
@@ -139,24 +204,24 @@ function RailContent({ onNavigate, complaints, collapsed = false }: { onNavigate
             )}
             {isOpen ? (
               <div className="mt-0.5 space-y-0.5">
-                {group.entries.map((entry) => {
-                  const isActive = entryIsActive(pathname, entry.href, currentSearch);
-                  const Icon = entry.icon;
-                  const badge = entry.badge === "complaints" && complaints && complaints.count > 0 ? complaints : null;
+                {group.items.map((item) => {
+                  const isActive = item.href === activeHref;
+                  const Icon = NAV_ICONS[item.icon] ?? LayoutDashboard;
+                  const badge = item.badge === "complaints" && complaints && complaints.count > 0 ? complaints : null;
                   return (
                     <Link
-                      key={entry.href}
-                      href={entry.href}
+                      key={`${group.key}:${item.href}:${item.label}`}
+                      href={item.href}
                       onClick={onNavigate}
                       aria-current={isActive ? "page" : undefined}
-                      aria-label={collapsed ? entry.label : undefined}
-                      title={collapsed ? `${entry.label} · ${group.label}` : undefined}
+                      aria-label={collapsed ? item.label : undefined}
+                      title={collapsed ? `${item.label} · ${group.label}` : undefined}
                       className={cn("nx-nav-item", collapsed && "justify-center !px-1")}
                     >
                       <span className="nx-nav-icon" aria-hidden="true">
                         <Icon size={15} strokeWidth={isActive ? 2.2 : 1.7} />
                       </span>
-                      {collapsed ? null : <span className="truncate">{entry.label}</span>}
+                      {collapsed ? null : <span className="truncate">{item.label}</span>}
                       {badge ? (
                         <span
                           className={cn(
@@ -234,7 +299,7 @@ function UserFooter({ admin, collapsed = false }: { admin: AdminIdentity; collap
             <p className="truncate text-[9.5px] text-slate-400">{admin.roleLabel}</p>
           </div>
         )}
-        <button onClick={logout} disabled={busy} className="focus-ring rounded-md p-1.5 text-slate-400 transition hover:bg-white/5 hover:text-rose-300 disabled:opacity-50" aria-label="Log out" title={collapsed ? "Log out" : undefined}>
+        <button type="button" onClick={logout} disabled={busy} className="focus-ring rounded-md p-1.5 text-slate-400 transition hover:bg-white/5 hover:text-rose-300 disabled:opacity-50" aria-label="Log out" title={collapsed ? "Log out" : undefined}>
           <LogOut size={14} aria-hidden="true" />
         </button>
       </div>
@@ -242,142 +307,21 @@ function UserFooter({ admin, collapsed = false }: { admin: AdminIdentity; collap
   );
 }
 
-type PaletteItem = { key: string; label: string; hint: string; href: string; icon: NavEntry["icon"]; group: string };
-type RecentRoute = { href: string; label: string };
-
-// Session-only: the authenticated shell forbids browser storage, so recent
-// destinations live in memory and disappear with the tab.
-const recentRoutes: RecentRoute[] = [];
-function rememberRoute(route: RecentRoute) {
-  const existing = recentRoutes.findIndex((entry) => entry.href === route.href);
-  if (existing >= 0) recentRoutes.splice(existing, 1);
-  recentRoutes.unshift(route);
-  if (recentRoutes.length > 5) recentRoutes.length = 5;
-}
-
-/** Ctrl/⌘+K: jump to any surface, or search users and complaints. */
-function CommandPalette({ onClose }: { onClose: () => void }) {
-  const router = useRouter();
-  const [query, setQuery] = useState("");
-  const [index, setIndex] = useState(0);
-  const inputRef = useRef<HTMLInputElement | null>(null);
-  useEffect(() => {
-    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    inputRef.current?.focus();
-    return () => previous?.focus();
-  }, []);
-
-  const items = useMemo<PaletteItem[]>(() => {
-    const q = query.trim();
-    const needle = q.toLowerCase();
-    const pages = allEntries
-      .filter((entry) => !needle || entry.label.toLowerCase().includes(needle) || entry.group.toLowerCase().includes(needle))
-      .map((entry) => ({ key: entry.href, label: entry.label, hint: entry.group, href: entry.href, icon: entry.icon, group: entry.group }));
-    if (!q) {
-      const recents: PaletteItem[] = recentRoutes.map((route) => {
-        const match = allEntries.find((entry) => entry.href === route.href);
-        return { key: `recent-${route.href}`, label: route.label, hint: route.href, href: route.href, icon: match?.icon ?? LayoutDashboard, group: "Jump back in" };
-      });
-      const quick: PaletteItem[] = [
-        { key: "quick-overdue", label: "Complaints past their deadline", hint: "Trust desk", href: "/complaints?queue=overdue", icon: MessageSquareWarning, group: "Quick actions" },
-        { key: "quick-fraud", label: "Open fraud queue", hint: "Trust & Safety", href: "/fraud?state=open", icon: ShieldAlert, group: "Quick actions" },
-        { key: "quick-integrity", label: "Finance integrity controls", hint: "Money", href: "/finance-integrity", icon: BadgeDollarSign, group: "Quick actions" },
-        { key: "quick-jarvis", label: "Ask Jarvis", hint: "Jarvis Mode", href: "/assistant", icon: JarvisNavIcon, group: "Quick actions" },
-      ];
-      return [...recents, ...quick, ...pages];
-    }
-    const searches: PaletteItem[] = [
-      { key: "search-users", label: `Search users for “${q}”`, hint: "Name, email or phone", href: `/users?search=${encodeURIComponent(q)}`, icon: Users, group: "Search records" },
-      { key: "search-complaints", label: `Search complaints for “${q}”`, hint: /^#?[0-9a-f]{6}$/i.test(q) ? "Complaint reference" : "Subject or reference", href: `/complaints?search=${encodeURIComponent(q)}&queue=all`, icon: MessageSquareWarning, group: "Search records" },
-    ];
-    return [...pages, ...searches];
-  }, [query]);
-
-  const groups = useMemo(() => {
-    const buckets = new Map<string, PaletteItem[]>();
-    for (const item of items) {
-      const bucket = buckets.get(item.group);
-      if (bucket) bucket.push(item); else buckets.set(item.group, [item]);
-    }
-    return Array.from(buckets.entries());
-  }, [items]);
-  const positionOf = useMemo(() => new Map(items.map((item, position) => [item.key, position])), [items]);
-
-  useEffect(() => { setIndex(0); }, [query]);
-
-  function go(item: PaletteItem | undefined) {
-    if (!item) return;
-    onClose();
-    router.push(item.href);
-  }
-
-  function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
-    if (event.key === "Escape") { event.preventDefault(); onClose(); }
-    else if (event.key === "ArrowDown") { event.preventDefault(); setIndex((current) => (items.length ? (current + 1) % items.length : 0)); }
-    else if (event.key === "ArrowUp") { event.preventDefault(); setIndex((current) => (items.length ? (current - 1 + items.length) % items.length : 0)); }
-    else if (event.key === "Enter") { event.preventDefault(); go(items[index]); }
-    else if (event.key === "Tab") event.preventDefault();
-  }
-
-  return (
-    <div className="fixed inset-0 z-[70] flex items-start justify-center bg-black/75 px-4 pt-[10vh] backdrop-blur-sm" onKeyDown={onKeyDown}>
-      <button type="button" className="absolute inset-0 cursor-default" aria-label="Close command palette" tabIndex={-1} onClick={onClose} />
-      <div role="dialog" aria-modal="true" aria-label="Command palette" className="palette-panel nx-panel relative w-full max-w-xl overflow-hidden !rounded-2xl">
-        <div className="flex items-center gap-3 border-b border-white/[0.07] px-4 py-3">
-          <Search size={16} className="text-[#c9beff]" aria-hidden="true" />
-          <input ref={inputRef} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search across BROKA… (pages, users, complaints)" aria-label="Command" aria-controls="palette-results" aria-activedescendant={items[index] ? `palette-${items[index].key}` : undefined} role="combobox" aria-expanded="true" className="h-9 flex-1 bg-transparent text-sm text-slate-100 outline-none placeholder:text-slate-500" />
-          <kbd className="rounded border border-white/10 px-1.5 py-0.5 text-[10px] text-slate-400">Esc</kbd>
-        </div>
-        <ul id="palette-results" role="listbox" aria-label="Results" className="scroll-thin max-h-[54vh] overflow-y-auto p-2">
-          {groups.map(([group, entries]) => (
-            <li key={group} role="presentation">
-              <p className="px-3 pb-1 pt-2 text-[9px] font-bold uppercase tracking-[0.2em] text-slate-500">{group}</p>
-              <ul role="group" aria-label={group}>
-                {entries.map((item) => {
-                  const Icon = item.icon;
-                  const position = positionOf.get(item.key) ?? -1;
-                  const active = position === index;
-                  return (
-                    <li key={item.key} id={`palette-${item.key}`} role="option" aria-selected={active}>
-                      <button type="button" tabIndex={-1} onMouseEnter={() => setIndex(position)} onClick={() => go(item)} className={cn("flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition", active ? "bg-[#947bff]/15 text-white" : "text-slate-300")}>
-                        <span className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-lg border", active ? "border-[#947bff]/45 bg-[#947bff]/15 text-[#ded8ff]" : "border-white/[0.07] bg-white/[0.03] text-slate-400")} aria-hidden="true"><Icon size={15} /></span>
-                        <span className="min-w-0 flex-1"><span className="block truncate font-medium">{item.label}</span><span className="block truncate text-[11px] text-slate-400">{item.hint}</span></span>
-                        {active ? <CornerDownLeft size={14} className="text-slate-400" aria-hidden="true" /> : null}
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </li>
-          ))}
-          {!items.length ? <li className="px-3 py-6 text-center text-xs text-slate-400">No page matches. Type a name to search users.</li> : null}
-        </ul>
-        <div className="flex flex-wrap items-center gap-3 border-t border-white/[0.06] px-4 py-2 text-[10px] text-slate-500">
-          <span className="inline-flex items-center gap-1"><kbd className="rounded border border-white/10 px-1">↑</kbd><kbd className="rounded border border-white/10 px-1">↓</kbd> navigate</span>
-          <span className="inline-flex items-center gap-1"><kbd className="rounded border border-white/10 px-1">↵</kbd> open</span>
-          <span className="inline-flex items-center gap-1"><kbd className="rounded border border-white/10 px-1">Esc</kbd> close</span>
-          <span className="ml-auto">Users and complaints only, where the backend supports the search. Nothing is stored.</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function Breadcrumbs({ pathname, group, title }: { pathname: string; group?: string; title: string }) {
+function Breadcrumbs({ pathname, group }: { pathname: string; group?: string; title?: string }) {
   const segments = pathname.split("/").filter(Boolean);
   const root = segments[0];
   const isDetail = segments.length > 1;
-  const rootEntry = root ? allEntries.find((entry) => entry.href.split("?")[0] === `/${root}` && !entry.href.includes("?")) : undefined;
-  // Every Jarvis section lives under /assistant. Its crumbs name the workspace, then the section.
-  const jarvis = root === "assistant";
   return (
     <nav aria-label="Breadcrumb" className="hidden min-w-0 items-center gap-1.5 whitespace-nowrap text-[10.5px] text-slate-400 xl:flex">
-      {pathname === "/" ? <><span className="text-slate-400">Founder</span><ChevronRight size={10} aria-hidden="true" /><span className="truncate text-slate-200">Command Center</span></> : <>
-        <Link href="/" className="focus-ring whitespace-nowrap rounded hover:text-slate-100">Command Center</Link>
-        {root ? <><ChevronRight size={10} aria-hidden="true" /><Link href={`/${root}`} className="focus-ring rounded hover:text-slate-100">{jarvis ? "Jarvis Mode" : (rootEntry?.label ?? formatRouteLabel(root))}</Link></> : null}
-        {isDetail ? <><ChevronRight size={10} aria-hidden="true" /><span className="truncate text-slate-200">{jarvis ? sectionForPath(pathname).label : formatRouteLabel(segments[1])}</span></> : null}
-        {group && !root ? <><ChevronRight size={10} aria-hidden="true" /><span className="truncate text-slate-200">{title}</span></> : null}
-      </>}
+      {pathname === "/" ? (
+        <><span className="text-slate-400">Overview</span><ChevronRight size={10} aria-hidden="true" /><span className="truncate text-slate-200">Command Center</span></>
+      ) : (
+        <>
+          <Link href="/" className="focus-ring whitespace-nowrap rounded hover:text-slate-100">Command Center</Link>
+          {root ? <><ChevronRight size={10} aria-hidden="true" /><span className="whitespace-nowrap text-slate-300">{group ?? formatRouteLabel(root)}</span></> : null}
+          {isDetail || !group ? <><ChevronRight size={10} aria-hidden="true" /><span className="truncate text-slate-200">{formatRouteLabel(segments[1] ?? root ?? "")}</span></> : null}
+        </>
+      )}
     </nav>
   );
 }
@@ -419,7 +363,7 @@ function HeaderProfileMenu({ admin }: { admin: AdminIdentity }) {
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={`Account menu for ${admin.displayName}, ${admin.roleLabel}`}
-        className="focus-ring flex items-center gap-2 rounded-full border border-[#947bff]/35 bg-[#7C3AED]/[0.12] p-0.5 md:py-1 md:pl-1 md:pr-2.5 transition hover:border-[#947bff]/60 hover:bg-[#7C3AED]/[0.2]"
+        className="focus-ring flex items-center gap-2 rounded-full border border-[#947bff]/35 bg-[#7C3AED]/[0.12] p-0.5 transition hover:border-[#947bff]/60 hover:bg-[#7C3AED]/[0.2] md:py-1 md:pl-1 md:pr-2.5"
       >
         <span className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-[#cfc6ff] via-[#947bff] to-[#6366f1] text-[11px] font-black text-slate-950 shadow-[0_0_14px_rgba(124,58,237,0.45)] sm:h-7 sm:w-7 sm:text-[10px]" aria-hidden="true">
           {admin.displayName.slice(0, 1).toUpperCase()}
@@ -429,31 +373,21 @@ function HeaderProfileMenu({ admin }: { admin: AdminIdentity }) {
       </button>
 
       {open ? (
-        <div
-          role="menu"
-          className="nx-panel absolute right-0 top-full z-50 mt-2 w-56 !rounded-xl p-1.5 shadow-2xl"
-        >
+        <div role="menu" className="nx-panel absolute right-0 top-full z-50 mt-2 w-56 !rounded-xl p-1.5 shadow-2xl">
           <div className="border-b border-white/[0.07] px-3 py-2">
             <p className="truncate text-xs font-semibold text-white">{admin.displayName}</p>
             <p className="truncate text-[10.5px] text-slate-400">{admin.roleLabel}</p>
           </div>
           <div className="mt-1 space-y-0.5">
-            <Link
-              href="/settings"
-              role="menuitem"
-              onClick={() => setOpen(false)}
-              className="focus-ring flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/[0.05] hover:text-white"
-            >
+            <Link href="/settings" role="menuitem" onClick={() => setOpen(false)} className="focus-ring flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/[0.05] hover:text-white">
               <Settings size={14} aria-hidden="true" />
               Settings
             </Link>
-            <button
-              type="button"
-              role="menuitem"
-              disabled={busy}
-              onClick={logout}
-              className="focus-ring flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-rose-300 transition hover:bg-rose-500/10 disabled:opacity-50"
-            >
+            <Link href="/settings?tab=preferences" role="menuitem" onClick={() => setOpen(false)} className="focus-ring flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/[0.05] hover:text-white">
+              <SlidersHorizontal size={14} aria-hidden="true" />
+              Personal preferences
+            </Link>
+            <button type="button" role="menuitem" disabled={busy} onClick={logout} className="focus-ring flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-rose-300 transition hover:bg-rose-500/10 disabled:opacity-50">
               <LogOut size={14} aria-hidden="true" />
               {busy ? "Signing out…" : "Sign out"}
             </button>
@@ -464,16 +398,34 @@ function HeaderProfileMenu({ admin }: { admin: AdminIdentity }) {
   );
 }
 
-export function AdminShell({ children, admin, apiConfigured }: { children: React.ReactNode; admin: AdminIdentity; apiConfigured: boolean }) {
+function AdminShellInner({
+  children,
+  admin,
+  apiConfigured,
+  permissions,
+}: {
+  children: React.ReactNode;
+  admin: AdminIdentity;
+  apiConfigured: boolean;
+  permissions: readonly string[] | null;
+}) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [paletteSeed, setPaletteSeed] = useState("");
   const [jarvisOpen, setJarvisOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const activeEntry = allEntries.find((entry) => entryIsActive(pathname, entry.href, searchParams.toString()));
-  const knownTitle = activeEntry?.label;
-  const pageTitle = pathname === "/" ? "Command Center" : knownTitle ?? pathname.split("/").filter(Boolean).map((part) => part.replaceAll("-", " ")).join(" / ");
+  const { preferences } = useUiPreferences();
+
+  const groups = useMemo(() => filterPrimaryNavGroups(permissions), [permissions]);
+  const flat = useMemo(() => flatPrimaryEntries(groups), [groups]);
+  const activeHref = useMemo(
+    () => resolveActiveNavHref(flat, pathname, searchParams.toString()),
+    [flat, pathname, searchParams],
+  );
+  const activeEntry = flat.find((entry) => entry.href === activeHref);
+  const pageTitle = pathname === "/" ? "Command Center" : activeEntry?.label ?? pathname.split("/").filter(Boolean).map((part) => part.replaceAll("-", " ")).join(" / ");
   const groupLabel = activeEntry?.group;
 
   // A configured URL is not evidence of connectivity or contract
@@ -496,8 +448,6 @@ export function AdminShell({ children, admin, apiConfigured }: { children: React
     offline: { tone: "neutral" as const, label: "Offline", detail: "The live alert stream is not connected. Alerts still refresh on demand; this is not proof of backend health." },
   }[stream.status === "connected" ? "connected" : stream.status === "connecting" ? "connecting" : "offline"];
 
-  // The rail preference is intentionally in-memory only: the dashboard
-  // security contract forbids browser storage in the authenticated shell.
   function toggleCollapsed() {
     setCollapsed((value) => !value);
   }
@@ -506,6 +456,7 @@ export function AdminShell({ children, admin, apiConfigured }: { children: React
     function onKeydown(event: KeyboardEvent) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
+        setPaletteSeed("");
         setPaletteOpen((open) => !open);
       } else if (event.key === "Escape") {
         setMobileOpen(false);
@@ -518,21 +469,29 @@ export function AdminShell({ children, admin, apiConfigured }: { children: React
 
   useEffect(() => { setMobileOpen(false); }, [pathname]);
 
-  // Record the destination for the palette's in-memory "Jump back in" group.
+  const currentQueryString = searchParams.toString();
   useEffect(() => {
-    const query = searchParams.toString();
-    rememberRoute({ href: query ? `${pathname}?${query}` : pathname, label: pageTitle });
-  }, [pathname, searchParams, pageTitle]);
+    const href = currentQueryString ? `${pathname}?${currentQueryString}` : pathname;
+    rememberRecentRoute({ href, label: pageTitle });
+  }, [pathname, currentQueryString, pageTitle]);
 
   const streamRef = useRef<HTMLSpanElement | null>(null);
   const windowDays = searchParams.get("pulse") === "30" ? 30 : 7;
-  // Jarvis is scoped to the workspace it is opened from: its insight areas,
-  // name and suggested questions all come from the current route.
   const workspace = workspaceContextFor(pathname);
   const contextLabel = pathname === "/" ? "the Command Center" : workspace.label;
 
+  const quickLinks = [
+    { label: "Home", href: "/", icon: Home, active: pathname === "/" },
+    { label: "Shops", href: "/stores", icon: Store, active: pathname.startsWith("/stores") || pathname.startsWith("/listings") },
+    { label: "Orders", href: "/orders", icon: Package, active: pathname.startsWith("/orders") },
+  ].filter((item) => {
+    if (item.href === "/") return true;
+    const match = flat.find((entry) => entry.href === item.href);
+    return match ? canSeeNavItem(match, permissions) : permissions === null;
+  });
+
   return (
-    <div className="nx-app text-slate-100">
+    <div className="nx-app text-slate-100" data-density={preferences.density} data-reduce-motion={preferences.reduce_motion ? "true" : "false"}>
       <a className="skip-link print-hidden" href="#admin-main">Skip to main content</a>
       <div className="nx-canvas print-hidden" aria-hidden="true">
         <div className="nx-stars" />
@@ -558,7 +517,7 @@ export function AdminShell({ children, admin, apiConfigured }: { children: React
             <ChevronRight size={16} aria-hidden="true" />
           </button>
         ) : null}
-        <RailContent complaints={complaints} collapsed={collapsed} />
+        <RailContent groups={groups} complaints={complaints} collapsed={collapsed} />
         <div className={cn("px-3 pb-3", collapsed && "flex justify-center px-2")}>
           {collapsed ? (
             <InfoTip label="System status">{`${apiBadge.detail} ${streamBadge.detail}`}</InfoTip>
@@ -569,21 +528,20 @@ export function AdminShell({ children, admin, apiConfigured }: { children: React
         <UserFooter admin={admin} collapsed={collapsed} />
       </aside>
 
-      {mobileOpen ? <button className="fixed inset-0 z-40 bg-black/75 backdrop-blur-[2px] lg:hidden" aria-label="Close navigation" onClick={() => setMobileOpen(false)} /> : null}
-      {/* Off-screen while closed: inert keeps its links out of the tab order and the accessibility tree. */}
-      <aside inert={!mobileOpen} aria-hidden={!mobileOpen} className={cn("nx-rail print-hidden fixed inset-y-0 left-0 z-50 flex w-[300px] max-w-[85vw] flex-col shadow-2xl transition-transform lg:hidden", mobileOpen ? "translate-x-0" : "-translate-x-full")} aria-label="Mobile navigation">
+      {mobileOpen ? <button type="button" className="fixed inset-0 z-40 bg-black/75 backdrop-blur-[2px] lg:hidden" aria-label="Close navigation" onClick={() => setMobileOpen(false)} /> : null}
+      <aside inert={!mobileOpen} aria-hidden={!mobileOpen} className={cn("nx-rail print-hidden fixed inset-y-0 left-0 z-50 flex w-[300px] max-w-[88vw] flex-col shadow-2xl transition-transform lg:hidden", mobileOpen ? "translate-x-0" : "-translate-x-full")} aria-label="Mobile navigation">
         <div className="flex items-center justify-between px-4 pt-4">
           <BrandLockup />
-          <button className="nx-icon-btn" onClick={() => setMobileOpen(false)} aria-label="Close navigation"><X size={17} /></button>
+          <button type="button" className="nx-icon-btn focus-ring" onClick={() => setMobileOpen(false)} aria-label="Close navigation"><X size={17} /></button>
         </div>
-        <RailContent complaints={complaints} onNavigate={() => setMobileOpen(false)} />
+        <RailContent groups={groups} complaints={complaints} onNavigate={() => setMobileOpen(false)} />
         <div className="px-3 pb-3"><SystemStatus apiLabel={apiBadge.label} apiTone={apiBadge.tone} streamLabel={streamBadge.label} streamRef={streamRef} detail={`${apiBadge.detail} ${streamBadge.detail}`} /></div>
         <UserFooter admin={admin} />
       </aside>
 
       <div className={cn("relative z-10 min-h-screen transition-[padding] duration-200", collapsed ? "lg:pl-[84px]" : "lg:pl-[268px]")}>
         <header className="nx-header print-hidden">
-          <button className="nx-icon-btn max-sm:h-9 max-sm:w-9 lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Open navigation" aria-expanded={mobileOpen}><Menu size={16} /></button>
+          <button type="button" className="nx-icon-btn focus-ring max-sm:h-9 max-sm:w-9 lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Open navigation" aria-expanded={mobileOpen}><Menu size={16} /></button>
 
           <Link href="/" className="flex min-w-0 items-center gap-1.5 sm:gap-2 lg:hidden" aria-label="BROKA NEXUS">
             <span className="h-[28px] w-[28px] shrink-0 overflow-hidden rounded-lg border border-[#947bff]/45 bg-[#040612] shadow-[0_0_16px_rgba(124,58,237,0.35)] sm:h-7 sm:w-7">
@@ -597,14 +555,19 @@ export function AdminShell({ children, admin, apiConfigured }: { children: React
           </Link>
 
           <div className="hidden min-w-0 shrink-0 lg:block">
-            <Breadcrumbs pathname={pathname} group={groupLabel} title={pageTitle} />
+            <Breadcrumbs pathname={pathname} group={groupLabel} />
             <p className="mt-0.5 truncate font-display text-[15px] font-bold tracking-[-0.02em] text-white">{pageTitle}</p>
           </div>
 
           <div className="ml-auto flex shrink-0 items-center justify-end sm:ml-0 sm:min-w-0 sm:flex-1 sm:justify-center sm:px-2 lg:px-4">
-            <button type="button" onClick={() => setPaletteOpen(true)} className="nx-search focus-ring sm:w-full sm:max-w-md" aria-label="Open command palette to search or jump to a page">
+            <button
+              type="button"
+              onClick={() => { setPaletteSeed(""); setPaletteOpen(true); }}
+              className="nx-search focus-ring sm:w-full sm:max-w-md"
+              aria-label="Open command palette to search records or jump to a page"
+            >
               <Search size={15} aria-hidden="true" />
-              <span className="hidden min-w-0 flex-1 truncate text-left text-xs sm:block">Search across BROKA…</span>
+              <span className="hidden min-w-0 flex-1 truncate text-left text-xs sm:block">Search users, shops, orders, payments…</span>
               <kbd className="hidden rounded border border-white/10 bg-black/30 px-1.5 py-0.5 text-[10px] text-slate-400 sm:inline">⌘ K</kbd>
             </button>
           </div>
@@ -615,9 +578,9 @@ export function AdminShell({ children, admin, apiConfigured }: { children: React
               {apiBadge.label}
               <InfoTip label="Backend connectivity">{apiBadge.detail}</InfoTip>
             </span>
-            <button type="button" onClick={() => setJarvisOpen(true)} className="nx-jarvis-btn focus-ring max-sm:h-9 max-sm:w-9 max-sm:justify-center max-sm:px-0" aria-label="Open Jarvis context panel" aria-expanded={jarvisOpen}>
+            <button type="button" onClick={() => setJarvisOpen(true)} className="nx-jarvis-btn focus-ring max-sm:h-9 max-sm:w-9 max-sm:justify-center max-sm:px-0" aria-label="Open contextual assistant panel" aria-expanded={jarvisOpen}>
               <JarvisOrbBadge size={20} tone={streamBadge.label === "Live" ? "live" : "idle"} />
-              <span className="hidden sm:inline">Jarvis</span>
+              <span className="hidden sm:inline">Assistant</span>
               <span className="nx-pulse-dot hidden sm:inline-block" data-tone={streamBadge.label === "Live" ? "success" : "muted"} data-live={streamBadge.label === "Live" ? "true" : "false"} aria-hidden="true" />
             </button>
             {complaints && complaints.count > 0 ? (
@@ -630,14 +593,13 @@ export function AdminShell({ children, admin, apiConfigured }: { children: React
               <Bell size={15} aria-hidden="true" />
               {unreadCount > 0 ? <span className="absolute -right-0.5 -top-0.5 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-rose-500 px-1 text-[9px] font-black leading-none text-white ring-2 ring-[#050713]" aria-hidden="true">{unreadCount > 99 ? "99+" : unreadCount}</span> : null}
             </Link>
-            <button type="button" onClick={() => setJarvisOpen((open) => !open)} className="nx-icon-btn focus-ring hidden xl:grid" aria-label="Toggle Jarvis context panel" aria-expanded={jarvisOpen}>
+            <button type="button" onClick={() => setJarvisOpen((open) => !open)} className="nx-icon-btn focus-ring hidden xl:grid" aria-label="Toggle assistant context panel" aria-expanded={jarvisOpen}>
               <PanelRight size={17} aria-hidden="true" />
             </button>
             <HeaderProfileMenu admin={admin} />
           </div>
         </header>
 
-        {/* Keyed by route so each page plays one deck entrance, never on query changes. */}
         <main id="admin-main" className="mx-auto w-full max-w-[1720px] px-3 pb-24 pt-4 sm:px-5 lg:px-7 lg:py-6">
           <div key={pathname} className="deck-enter">
             {children}
@@ -645,20 +607,16 @@ export function AdminShell({ children, admin, apiConfigured }: { children: React
         </main>
       </div>
 
-      {/* Mobile bottom navigation bar */}
       <nav className="nx-bottom-nav print-hidden lg:hidden" aria-label="Mobile quick navigation">
-        <Link href="/" aria-current={pathname === "/" ? "page" : undefined} className="nx-bottom-nav-item focus-ring">
-          <Home size={18} aria-hidden="true" />
-          <span>Home</span>
-        </Link>
-        <Link href="/analytics/platform" aria-current={pathname.startsWith("/analytics") ? "page" : undefined} className="nx-bottom-nav-item focus-ring">
-          <BarChart3 size={18} aria-hidden="true" />
-          <span>Analytics</span>
-        </Link>
-        <Link href="/listings" aria-current={pathname.startsWith("/listings") || pathname.startsWith("/stores") || pathname.startsWith("/deals") ? "page" : undefined} className="nx-bottom-nav-item focus-ring">
-          <Store size={18} aria-hidden="true" />
-          <span>Market</span>
-        </Link>
+        {quickLinks.map((item) => {
+          const Icon = item.icon;
+          return (
+            <Link key={item.href} href={item.href} aria-current={item.active ? "page" : undefined} className="nx-bottom-nav-item focus-ring">
+              <Icon size={18} aria-hidden="true" />
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
         <Link href="/alerts" aria-current={pathname === "/alerts" ? "page" : undefined} className="nx-bottom-nav-item focus-ring">
           <span className="relative">
             <Bell size={18} aria-hidden="true" />
@@ -666,7 +624,7 @@ export function AdminShell({ children, admin, apiConfigured }: { children: React
           </span>
           <span>Alerts</span>
         </Link>
-        <button type="button" onClick={() => setMobileOpen(true)} className="nx-bottom-nav-item focus-ring" aria-label="Open full navigation">
+        <button type="button" onClick={() => setMobileOpen(true)} className="nx-bottom-nav-item focus-ring" aria-label="Open full navigation" aria-expanded={mobileOpen}>
           <MoreHorizontal size={18} aria-hidden="true" />
           <span>More</span>
         </button>
@@ -674,19 +632,55 @@ export function AdminShell({ children, admin, apiConfigured }: { children: React
 
       {jarvisOpen ? (
         <>
-          <button type="button" className="fixed inset-0 z-[55] bg-black/45 backdrop-blur-[1px]" aria-label="Close Jarvis panel" onClick={() => setJarvisOpen(false)} />
+          <button type="button" className="fixed inset-0 z-[55] bg-black/45 backdrop-blur-[1px]" aria-label="Close assistant panel" onClick={() => setJarvisOpen(false)} />
           <JarvisContextPanel
             contextLabel={contextLabel}
             windowDays={windowDays}
             areas={workspace.areas}
             prompts={workspace.prompts}
             onClose={() => setJarvisOpen(false)}
-            className="nx-fade fixed inset-y-0 right-0 z-[56] w-full max-w-[380px] !rounded-none border-y-0 border-r-0 sm:inset-y-3 sm:right-3 sm:max-h-[calc(100vh-1.5rem)] sm:!rounded-[1.2rem] sm:border"
+            onLocateRecords={(q) => {
+              setJarvisOpen(false);
+              setPaletteSeed(q.slice(0, 100));
+              setPaletteOpen(true);
+            }}
+            className="nx-fade fixed inset-y-0 right-0 z-[56] w-full max-w-[380px] !rounded-none border-y-0 border-r-0 sm:inset-y-3 sm:right-3 sm:max-h-[calc(100dvh-1.5rem)] sm:!rounded-[1.2rem] sm:border"
           />
         </>
       ) : null}
 
-      {paletteOpen ? <CommandPalette onClose={() => setPaletteOpen(false)} /> : null}
+      {paletteOpen ? (
+        <CommandPalette
+          key={paletteSeed || "palette-default"}
+          onClose={() => setPaletteOpen(false)}
+          permissions={permissions}
+          initialQuery={paletteSeed}
+        />
+      ) : null}
     </div>
+  );
+}
+
+export function AdminShell({
+  children,
+  admin,
+  apiConfigured,
+  permissions = null,
+  initialPreferences,
+}: {
+  children: React.ReactNode;
+  admin: AdminIdentity;
+  apiConfigured: boolean;
+  permissions?: readonly string[] | null;
+  initialPreferences?: UiPreferences;
+}) {
+  return (
+    <UiPreferencesProvider initialPreferences={initialPreferences}>
+      <Suspense fallback={<div className="nx-app min-h-screen text-slate-100">{children}</div>}>
+        <AdminShellInner admin={admin} apiConfigured={apiConfigured} permissions={permissions}>
+          {children}
+        </AdminShellInner>
+      </Suspense>
+    </UiPreferencesProvider>
   );
 }

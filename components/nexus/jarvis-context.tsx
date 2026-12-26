@@ -5,6 +5,7 @@ import {
   CircleAlert,
   Loader2,
   MessageSquareWarning,
+  Search,
   Send,
   ShieldAlert,
   Sparkles,
@@ -15,12 +16,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
 
-import { InfoTip } from "@/components/ui/tooltip";
 import { isEndpointMissing, useAdminResource } from "@/hooks/use-admin-resource";
 import type { Insight, InsightSeverity } from "@/lib/api/intelligence-schemas";
 import { SEVERITY_META, SEVERITY_ORDER, isInternalHref, relativeTime } from "@/lib/intelligence";
 import { cn } from "@/lib/utils";
 import { JarvisOrbBadge } from "@/components/jarvis/jarvis-orb-badge";
+import { governanceRequest } from "@/lib/api/governance-client";
+import { AssistantAnswerOutSchema, type AssistantAnswer } from "@/lib/api/governance-schemas";
+import { useUiPreferences } from "@/components/layout/preferences-context";
 
 const SEVERITY_RANK: Record<InsightSeverity, number> = Object.fromEntries(
   SEVERITY_ORDER.map((severity, index) => [severity, index]),
@@ -88,6 +91,7 @@ export function JarvisContextPanel({
   areas,
   prompts = [],
   onClose,
+  onLocateRecords,
   className,
 }: {
   contextLabel?: string;
@@ -95,10 +99,15 @@ export function JarvisContextPanel({
   areas?: readonly string[] | null;
   prompts?: readonly string[];
   onClose?: () => void;
+  onLocateRecords?: (query: string) => void;
   className?: string;
 }) {
   const router = useRouter();
+  const { preferences } = useUiPreferences();
   const [question, setQuestion] = useState("");
+  const [answer, setAnswer] = useState<AssistantAnswer | null>(null);
+  const [asking, setAsking] = useState(false);
+  const [answerError, setAnswerError] = useState<string | null>(null);
   const query = useMemo(() => new URLSearchParams({ window_days: String(windowDays) }), [windowDays]);
   const insights = useAdminResource("intelligenceInsights", query);
 
@@ -145,11 +154,23 @@ export function JarvisContextPanel({
             ? "live"
             : "idle";
 
-  function ask(event: FormEvent<HTMLFormElement>) {
+  async function ask(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const text = question.trim();
-    if (!text) return;
-    router.push(`/assistant?ask=${encodeURIComponent(text)}`);
+    if (!text || asking) return;
+    setAsking(true);
+    setAnswerError(null);
+    try {
+      // Deterministic, verified-figure assistant: never calls a model, never
+      // mutates state, refuses action commands with the safe page link.
+      const raw = await governanceRequest<unknown>("admin/assistant/ask", { question: text });
+      setAnswer(AssistantAnswerOutSchema.parse(raw));
+    } catch {
+      setAnswerError("The analytics assistant could not answer right now. You can still open the full assistant workspace.");
+      setAnswer(null);
+    } finally {
+      setAsking(false);
+    }
   }
 
   return (
@@ -226,20 +247,67 @@ export function JarvisContextPanel({
             id="jarvis-context-question"
             value={question}
             onChange={(event) => setQuestion(event.target.value)}
-            placeholder="Ask JARVIS anything…"
+            placeholder="Ask about activity, trends, anomalies…"
             autoComplete="off"
           />
-          <button type="submit" className="nx-jarvis-send" aria-label="Ask Jarvis in the Jarvis workspace">
-            <Send size={13} aria-hidden="true" />
+          <button type="submit" disabled={asking} className="nx-jarvis-send" aria-label="Answer question inline from verified analytics">
+            {asking ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} aria-hidden="true" />}
           </button>
         </div>
-        <p className="mt-1.5 flex items-center justify-center gap-1 text-[9.5px] leading-3 text-slate-400/80">
-          <InfoTip label="How this question is answered">Opens Jarvis with your question prefilled. Jarvis answers from verified backend figures and states its method; nothing is generated on this page.</InfoTip>
-          <span>Verified figures only. Sending opens Jarvis.</span>
-        </p>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400">
+          <span>Inline verified answers · never acts on records</span>
+          <button type="button" onClick={() => router.push(question.trim() ? `/assistant?ask=${encodeURIComponent(question.trim())}` : "/assistant")} className="focus-ring rounded text-[#a895ff] hover:text-white">
+            Open full assistant workspace →
+          </button>
+        </div>
       </form>
 
       <div className="scroll-thin relative z-10 min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3">
+        {answerError ? <p role="alert" className="rounded-xl border border-rose-400/25 bg-rose-500/10 p-3 text-[11px] text-rose-100">{answerError}</p> : null}
+        {answer ? (
+          <div className="space-y-2 rounded-xl border border-[#947bff]/30 bg-[#947bff]/[0.07] p-3" data-testid="assistant-inline-answer">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#c9beff]">Verified analytics answer</span>
+              <span className="rounded border border-white/10 bg-black/20 px-1.5 py-0.5 text-[9px] text-slate-300">{answer.intent.replaceAll("_", " ")}</span>
+            </div>
+            <p className="text-xs leading-relaxed text-slate-100">{answer.answer}</p>
+            {answer.points.length ? (
+              <ul className="list-disc space-y-1 pl-4 text-[11px] leading-relaxed text-slate-200">
+                {answer.points.map((point) => <li key={point}>{point}</li>)}
+              </ul>
+            ) : null}
+            {answer.refused ? (
+              <p className="rounded-lg border border-amber-400/30 bg-amber-400/10 px-2.5 py-1.5 text-[10px] text-amber-100">
+                The assistant cannot change records. Open the linked workspace to review and confirm an action yourself.
+              </p>
+            ) : null}
+            {answer.limitations.length ? (
+              <p className="text-[10px] leading-relaxed text-slate-400">{answer.limitations[0]}</p>
+            ) : null}
+            {answer.links.length ? (
+              <div className="flex flex-wrap gap-2 pt-1">
+                {answer.links.filter((l) => isInternalHref(l.href)).map((l) => (
+                  <Link key={l.href} href={l.href} className="focus-ring inline-flex items-center gap-1 rounded-lg border border-[#947bff]/35 bg-black/30 px-2 py-1 text-[10px] font-semibold text-[#c9beff] hover:bg-[#947bff]/15">
+                    {l.label} <ArrowUpRight size={11} aria-hidden="true" />
+                  </Link>
+                ))}
+              </div>
+            ) : null}
+            <div className="flex items-center justify-between pt-1 text-[10px]">
+              {onLocateRecords ? (
+                <button type="button" onClick={() => onLocateRecords(question.trim())} className="focus-ring rounded text-slate-300 underline-offset-2 hover:text-white hover:underline">
+                  Locate matching records
+                </button>
+              ) : null}
+              <button type="button" onClick={() => { setAnswer(null); setAnswerError(null); }} className="focus-ring ml-auto rounded text-slate-400 hover:text-white">Clear</button>
+            </div>
+          </div>
+        ) : null}
+        {onLocateRecords ? (
+          <button type="button" onClick={() => onLocateRecords(question.trim())} className="focus-ring flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-[11px] font-semibold text-slate-200 transition hover:border-[#947bff]/40 hover:bg-[#947bff]/10">
+            <Search size={12} aria-hidden="true" /> Locate a user, shop, order or listing in global search
+          </button>
+        ) : null}
         {state === "loading" ? (
           <div className="space-y-2" aria-busy="true" aria-label="Loading rule signals">
             {[0, 1].map((idx) => (
@@ -264,7 +332,7 @@ export function JarvisContextPanel({
           </ul>
         ) : null}
 
-        {prompts.length ? (
+        {preferences.show_assistant_prompts && prompts.length ? (
           <div className="space-y-1.5">
             <p className="px-0.5 text-[9px] font-bold uppercase tracking-[0.18em] text-slate-400">Suggested questions</p>
             <div className="deck-stagger space-y-1.5">

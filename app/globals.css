@@ -2048,3 +2048,39 @@ a.gauge-card:hover { border-color: rgb(139 117 255 / 0.4); transform: translateY
 }
 }
 
+
+
+/* Phase 3.5: per-administrator density and reduced-motion preferences.
+   Scoped to the authenticated shell root so public and print surfaces are unaffected. */
+.nx-app[data-density="compact"] .nx-panel {
+  --panel-pad: 0.875rem;
+}
+.nx-app[data-density="compact"] .nx-panel.p-5,
+.nx-app[data-density="compact"] .nx-panel.p-6 {
+  padding: 0.875rem !important;
+}
+.nx-app[data-density="compact"] .data-table th,
+.nx-app[data-density="compact"] .data-table td,
+.nx-app[data-density="compact"] table th,
+.nx-app[data-density="compact"] table td {
+  padding-top: 0.45rem !important;
+  padding-bottom: 0.45rem !important;
+}
+.nx-app[data-density="compact"] .nx-nav-group {
+  margin-top: 0.15rem !important;
+}
+.nx-app[data-density="compact"] .nx-nav-item {
+  padding-top: 0.35rem !important;
+  padding-bottom: 0.35rem !important;
+}
+
+.nx-app[data-reduce-motion="true"] {
+  scroll-behavior: auto !important;
+}
+.nx-app[data-reduce-motion="true"] *,
+.nx-app[data-reduce-motion="true"] *::before,
+.nx-app[data-reduce-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}

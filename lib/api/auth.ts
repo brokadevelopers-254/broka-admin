@@ -3,6 +3,7 @@ import "server-only";
 import type { AdminIdentity, LoginInput, TokenEnvelope } from "@/types/broka";
 import { BrokaApiError, parseUnknownJson, publicErrorMessage, upstreamFetch } from "@/lib/api/client";
 import { AuthMeSchema, TokenEnvelopeSchema } from "@/lib/api/schemas";
+import { AdminAuthStatusSchema, type AdminAuthStatus } from "@/lib/api/governance-schemas";
 
 function invalidResponse(message: string): never { throw new BrokaApiError(message, 502, "invalid-response"); }
 
@@ -41,6 +42,26 @@ export async function fetchAdminIdentity(accessToken: string) {
     throw new BrokaApiError(publicErrorMessage(response), response.status, code);
   }
   return asAdminIdentity(await parseUnknownJson(response));
+}
+
+/**
+ * The administrator's own security state: MFA enrollment/verification, roles,
+ * effective permissions and session timing. `/admin/auth/status` is a
+ * self-service route, so it answers before MFA is completed — which is exactly
+ * what the gate needs. A 404 means a backend without the governance module;
+ * callers treat that as "no gate" rather than locking everyone out.
+ */
+export async function fetchAdminAuthStatus(accessToken: string): Promise<AdminAuthStatus> {
+  const response = await upstreamFetch("/admin/auth/status", { method: "GET" }, accessToken);
+  if (!response.ok) {
+    const code = response.status === 401 ? "unauthorized" : response.status === 403 ? "forbidden" : response.status === 404 ? "upstream" : "upstream";
+    throw new BrokaApiError(publicErrorMessage(response), response.status, code);
+  }
+  const parsed = AdminAuthStatusSchema.safeParse(await parseUnknownJson(response));
+  if (!parsed.success) {
+    throw new BrokaApiError("The BROKA administrator security status did not match the verified contract.", 502, "invalid-response");
+  }
+  return parsed.data;
 }
 
 // True only when the API itself refused the credential (invalid, expired or

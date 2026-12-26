@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
+  Activity,
   AlertCircle,
   AlertTriangle,
   ChevronLeft,
@@ -33,13 +34,16 @@ import { formatDateOnly } from "@/lib/format";
 import { CommunicationFormDialog } from "@/components/dashboard/communications/communication-form-dialog";
 import { CommunicationDetailDialog } from "@/components/dashboard/communications/communication-detail-dialog";
 import { WorkerDiagnosticsDialog } from "@/components/dashboard/communications/worker-diagnostics-dialog";
+import { DeliveryMonitoringPanel } from "@/components/dashboard/communications/delivery-monitoring-panel";
 
 export default function CommunicationsPage() {
+  const [tab, setTab] = useState<"feed" | "deliveries">("feed");
   // Filters & Pagination
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<CommunicationStatus | "all">("all");
   const [typeFilter, setTypeFilter] = useState<CommunicationType | "all">("all");
   const [severityFilter, setSeverityFilter] = useState<CommunicationSeverity | "all">("all");
+  const [channelFilter, setChannelFilter] = useState<"all" | "in_app" | "push">("all");
   const [page, setPage] = useState(0);
   const pageSize = 15;
   const debouncedSearch = useDebouncedValue(searchQuery, 300);
@@ -50,8 +54,26 @@ export default function CommunicationsPage() {
   const [selectedCommId, setSelectedCommId] = useState<string | null>(null);
   const [commToEdit, setCommToEdit] = useState<CommunicationOut | null>(null);
 
+  // Hydration-safe URL filter hydration (supports /communications?channel=push,
+  // ?type=announcement and ?tab=deliveries without requiring router mocks).
+  useEffect(() => {
+    function applyLocation() {
+      const sp = new URLSearchParams(window.location.search);
+      setTab(sp.get("tab") === "deliveries" ? "deliveries" : "feed");
+      const ch = sp.get("channel");
+      setChannelFilter(ch === "push" || ch === "in_app" ? ch : "all");
+      const ty = sp.get("type");
+      if (ty === "announcement" || ty === "maintenance" || ty === "incident" || ty === "product_update") setTypeFilter(ty);
+      const st = sp.get("status");
+      if (st && ["draft", "scheduled", "publishing", "published", "completed", "cancelled", "failed"].includes(st)) setStatusFilter(st as CommunicationStatus);
+    }
+    applyLocation();
+    window.addEventListener("popstate", applyLocation);
+    return () => window.removeEventListener("popstate", applyLocation);
+  }, []);
+
   const queryParams = useMemo(() => {
-    return buildCommunicationListParams({
+    const base = buildCommunicationListParams({
       page,
       pageSize,
       search: debouncedSearch,
@@ -59,20 +81,31 @@ export default function CommunicationsPage() {
       communicationType: typeFilter,
       severity: severityFilter,
     });
-  }, [debouncedSearch, page, pageSize, severityFilter, statusFilter, typeFilter]);
+    if (channelFilter !== "all") base.set("channel", channelFilter);
+    return base;
+  }, [channelFilter, debouncedSearch, page, pageSize, severityFilter, statusFilter, typeFilter]);
 
-  const { data, isLoading, isError, error, refetch, isFetching } = useAdminCommunications(queryParams);
+  const { data, isLoading, isError, error, refetch, isFetching } = useAdminCommunications(queryParams, tab === "feed");
 
   const items = data?.items ?? [];
 
-  const hasActiveFilters = statusFilter !== "all" || typeFilter !== "all" || severityFilter !== "all" || Boolean(searchQuery);
+  const hasActiveFilters = statusFilter !== "all" || typeFilter !== "all" || severityFilter !== "all" || channelFilter !== "all" || Boolean(searchQuery);
 
   function clearAllFilters() {
     setStatusFilter("all");
     setTypeFilter("all");
     setSeverityFilter("all");
+    setChannelFilter("all");
     setSearchQuery("");
     setPage(0);
+  }
+
+  function switchTab(nextTab: "feed" | "deliveries") {
+    setTab(nextTab);
+    const url = new URL(window.location.href);
+    if (nextTab === "deliveries") url.searchParams.set("tab", "deliveries");
+    else url.searchParams.delete("tab");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search);
   }
 
   function handleCreateDraft() {
@@ -173,7 +206,33 @@ export default function CommunicationsPage() {
         </>}
       />
 
+      <div role="tablist" aria-label="Communications views" className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "feed"}
+          onClick={() => switchTab("feed")}
+          className={`focus-ring inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-semibold transition ${tab === "feed" ? "border-[#8b75ff]/60 bg-[#8b75ff]/15 text-white" : "border-white/10 bg-white/[0.03] text-slate-400 hover:text-white"}`}
+        >
+          <Megaphone size={14} aria-hidden="true" />
+          Announcements &amp; notices
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "deliveries"}
+          onClick={() => switchTab("deliveries")}
+          className={`focus-ring inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-semibold transition ${tab === "deliveries" ? "border-[#8b75ff]/60 bg-[#8b75ff]/15 text-white" : "border-white/10 bg-white/[0.03] text-slate-400 hover:text-white"}`}
+        >
+          <Activity size={14} aria-hidden="true" />
+          Delivery monitoring
+        </button>
+      </div>
+
+      {tab === "deliveries" ? <DeliveryMonitoringPanel /> : null}
+
       {/* Filter and Search Bar */}
+      {tab === "feed" ? (<>
       <div className="nx-panel relative p-3.5 text-xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5 flex-1">
@@ -243,6 +302,21 @@ export default function CommunicationsPage() {
             <option value="normal">Normal</option>
             <option value="high">High</option>
             <option value="critical">Critical</option>
+          </select>
+
+          {/* Channel Filter */}
+          <select
+            value={channelFilter}
+            onChange={(e) => {
+              setChannelFilter(e.target.value as "all" | "in_app" | "push");
+              setPage(0);
+            }}
+            aria-label="Channel filter"
+            className="rounded-xl border border-white/10 bg-[#080a14] px-3 py-1.5 text-xs text-slate-300 outline-none focus:border-[#8b75ff]"
+          >
+            <option value="all">All Channels</option>
+            <option value="in_app">In-app feed</option>
+            <option value="push">Mobile push</option>
           </select>
 
           {hasActiveFilters && (
@@ -463,6 +537,8 @@ export default function CommunicationsPage() {
           </div>
         </div>
       )}
+
+      </>) : null}
 
       {/* Detail Dialog */}
       {selectedCommId && (

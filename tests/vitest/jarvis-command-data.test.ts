@@ -174,9 +174,15 @@ describe("navigation contract", () => {
     expect(sectionForPath("/assistant/unknown").label).toBe("Command Centre");
   });
 
-  it("builds the sidebar from the shared section list, with no separate Founder entry for Jarvis", () => {
+  it("keeps assistant sections inside the assistant frame and out of the primary shell groups", () => {
+    const frame = readFileSync(resolve(process.cwd(), "components/jarvis/frame.tsx"), "utf8");
+    expect(frame).toContain("JARVIS_SECTIONS.map");
     const shell = readFileSync(resolve(process.cwd(), "components/layout/admin-shell.tsx"), "utf8");
-    expect(shell).toContain("JARVIS_SECTIONS.map");
-    expect(shell).not.toMatch(/label: "Jarvis Mode", href: "\/assistant"/);
+    expect(shell).not.toContain("JARVIS_SECTIONS.map");
+    expect(shell).not.toContain('label: "Jarvis Mode"');
+    expect(shell).toContain("filterPrimaryNavGroups");
+    const primary = readFileSync(resolve(process.cwd(), "lib/navigation/primary.ts"), "utf8");
+    expect(primary).not.toContain('label: "Jarvis Mode"');
+    expect(primary).toContain('href: "/assistant"');
   });
 });

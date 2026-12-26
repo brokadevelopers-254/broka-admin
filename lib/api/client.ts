@@ -17,6 +17,10 @@ export class BrokaApiError extends Error {
       | "invalid"
       | "upstream"
       | "invalid-response" = "upstream",
+    // The backend's own stable error code (for example REAUTH_REQUIRED or
+    // MFA_REQUIRED) when it supplied one. Lets a route answer with the code
+    // the dashboard acts on instead of a generic failure.
+    public readonly apiCode?: string,
   ) {
     super(message);
     this.name = "BrokaApiError";

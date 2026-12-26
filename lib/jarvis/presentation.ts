@@ -168,9 +168,19 @@ const UTC_FORMAT = new Intl.DateTimeFormat("en-GB", {
 });
 
 /** An instant shown in UTC, always labelled as UTC. */
+// Backend timestamps are naive UTC ("2026-11-27T10:00:00" with no offset).
+// Date.parse would read that as LOCAL time and then label it UTC, silently
+// shifting the instant by the viewer's offset. Treat offset-less datetimes as
+// UTC explicitly; explicit offsets and date-only strings keep their meaning.
+const NAIVE_UTC_DATETIME = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/;
+
 export function formatUtc(iso: string | null | undefined): string {
   if (!iso) return "—";
-  const time = Date.parse(iso);
+  const trimmed = iso.trim();
+  const normalised = NAIVE_UTC_DATETIME.test(trimmed)
+    ? `${trimmed.replace(" ", "T")}Z`
+    : trimmed;
+  const time = Date.parse(normalised);
   if (!Number.isFinite(time)) return "—";
   return `${UTC_FORMAT.format(new Date(time))} UTC`;
 }

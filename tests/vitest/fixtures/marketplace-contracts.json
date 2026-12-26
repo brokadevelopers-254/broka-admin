@@ -1,0 +1,1796 @@
+{
+  "storesList": {
+    "items": [
+      {
+        "id": "5c3a43e0-d6f9-4bcb-a74e-98ebae122cfb",
+        "name": "Sunbird Electronics",
+        "slug": "sunbird-elec",
+        "store_type": "physical",
+        "category": "Electronics",
+        "county": "Nairobi",
+        "subcounty": "Westlands",
+        "country": "Kenya",
+        "location_description": null,
+        "description": null,
+        "is_active": true,
+        "accepting_orders": true,
+        "rating": null,
+        "rating_reviews": 0,
+        "created_at": "2026-12-25T16:22:40.842267Z",
+        "updated_at": "2026-12-25T16:22:40.842270Z",
+        "deleted_at": null,
+        "owner": {
+          "id": "57d2a5ea-bbe4-4e26-8b53-08dd3206ded2",
+          "name": "Trader 6c04d5a4b3c7",
+          "email": "6c04d5a4b3c7@phase2.test",
+          "phone": "+25476c04d5a4b",
+          "account_status": "active",
+          "is_flagged": false,
+          "trust_score": 100
+        },
+        "admin_status": "active",
+        "suspended": false,
+        "admin_status_reason": null,
+        "admin_suspended_until": null,
+        "admin_status_changed_at": null,
+        "admin_status_changed_by": null,
+        "admin_orders_paused": false,
+        "admin_orders_pause_reason": null,
+        "admin_orders_paused_at": null,
+        "admin_orders_paused_by": null,
+        "moderation_version": 1,
+        "counts": {
+          "listings": 1,
+          "active_listings": 1,
+          "orders": 1,
+          "open_orders": 1,
+          "completed_orders": 0,
+          "problem_orders": 0,
+          "complaints": 0
+        },
+        "last_order_at": "2026-12-25T16:22:40.876489Z",
+        "last_listing_at": "2026-12-25T16:22:40.862143Z",
+        "signals": [],
+        "inactive": false,
+        "suspicious": false
+      }
+    ],
+    "total": 1,
+    "limit": 50,
+    "offset": 0,
+    "generated_at": "2026-12-25T16:22:40.935430Z"
+  },
+  "storeDetail": {
+    "store": {
+      "id": "5c3a43e0-d6f9-4bcb-a74e-98ebae122cfb",
+      "name": "Sunbird Electronics",
+      "slug": "sunbird-elec",
+      "store_type": "physical",
+      "category": "Electronics",
+      "county": "Nairobi",
+      "subcounty": "Westlands",
+      "country": "Kenya",
+      "location_description": null,
+      "description": null,
+      "is_active": true,
+      "accepting_orders": true,
+      "rating": null,
+      "rating_reviews": 0,
+      "created_at": "2026-12-25T16:22:40.842267Z",
+      "updated_at": "2026-12-25T16:22:40.842270Z",
+      "deleted_at": null,
+      "owner": {
+        "id": "57d2a5ea-bbe4-4e26-8b53-08dd3206ded2",
+        "name": "Trader 6c04d5a4b3c7",
+        "email": "6c04d5a4b3c7@phase2.test",
+        "phone": "+25476c04d5a4b",
+        "account_status": "active",
+        "is_flagged": false,
+        "trust_score": 100
+      },
+      "admin_status": "active",
+      "suspended": false,
+      "admin_status_reason": null,
+      "admin_suspended_until": null,
+      "admin_status_changed_at": null,
+      "admin_status_changed_by": null,
+      "admin_orders_paused": false,
+      "admin_orders_pause_reason": null,
+      "admin_orders_paused_at": null,
+      "admin_orders_paused_by": null,
+      "moderation_version": 1,
+      "counts": {
+        "listings": 1,
+        "active_listings": 1,
+        "orders": 1,
+        "open_orders": 1,
+        "completed_orders": 0,
+        "problem_orders": 0,
+        "complaints": 0
+      },
+      "last_order_at": "2026-12-25T16:22:40.876489Z",
+      "last_listing_at": "2026-12-25T16:22:40.862143Z",
+      "signals": [],
+      "inactive": false,
+      "suspicious": false
+    },
+    "performance": {
+      "by_status": {
+        "submitted": 1
+      },
+      "total_orders": 1,
+      "completed_orders": 0,
+      "declined_orders": 0,
+      "cancelled_orders": 0,
+      "open_orders": 1,
+      "completed_total_minor": 0,
+      "currency": "KES",
+      "note": "Completed order totals are sums of agreed order values, not escrow balances or revenue."
+    },
+    "recent_listings": [
+      {
+        "id": "b6037139-e121-444a-8c7c-a456303c3f60",
+        "name": "iPhone 13 Pro",
+        "price": 15000.0,
+        "status": "active",
+        "category": "Electronics",
+        "views": 42,
+        "is_featured": false,
+        "moderation_state": "visible",
+        "restricted_until": null,
+        "created_at": "2026-12-25T16:22:40.862143Z"
+      }
+    ],
+    "complaints": [],
+    "moderation_history": [],
+    "generated_at": "2026-12-25T16:22:40.948231Z"
+  },
+  "storeActionOut": {
+    "store": {
+      "id": "5c3a43e0-d6f9-4bcb-a74e-98ebae122cfb",
+      "name": "Sunbird Electronics",
+      "slug": "sunbird-elec",
+      "store_type": "physical",
+      "category": "Electronics",
+      "county": "Nairobi",
+      "subcounty": "Westlands",
+      "country": "Kenya",
+      "location_description": null,
+      "description": null,
+      "is_active": true,
+      "accepting_orders": true,
+      "rating": null,
+      "rating_reviews": 0,
+      "created_at": "2026-12-25T16:22:40.842267Z",
+      "updated_at": "2026-12-25T16:22:41.057324Z",
+      "deleted_at": null,
+      "owner": {
+        "id": "57d2a5ea-bbe4-4e26-8b53-08dd3206ded2",
+        "name": "Trader 6c04d5a4b3c7",
+        "email": "6c04d5a4b3c7@phase2.test",
+        "phone": "+25476c04d5a4b",
+        "account_status": "active",
+        "is_flagged": false,
+        "trust_score": 100
+      },
+      "admin_status": "suspended",
+      "suspended": true,
+      "admin_status_reason": "Counterfeit complaint investigation",
+      "admin_suspended_until": null,
+      "admin_status_changed_at": "2026-12-25T16:22:41.057324Z",
+      "admin_status_changed_by": "77809aeb-fef7-44d0-87c3-9a91d62f856f",
+      "admin_orders_paused": false,
+      "admin_orders_pause_reason": null,
+      "admin_orders_paused_at": "2026-12-25T16:22:41.004236Z",
+      "admin_orders_paused_by": "77809aeb-fef7-44d0-87c3-9a91d62f856f",
+      "moderation_version": 5,
+      "counts": {
+        "listings": 1,
+        "active_listings": 1,
+        "orders": 1,
+        "open_orders": 1,
+        "completed_orders": 0,
+        "problem_orders": 0,
+        "complaints": 0
+      },
+      "last_order_at": "2026-12-25T16:22:40.876489Z",
+      "last_listing_at": "2026-12-25T16:22:40.862143Z",
+      "signals": [
+        "suspended",
+        "suspicious"
+      ],
+      "inactive": false,
+      "suspicious": true
+    },
+    "detail": {
+      "store": {
+        "id": "5c3a43e0-d6f9-4bcb-a74e-98ebae122cfb",
+        "name": "Sunbird Electronics",
+        "slug": "sunbird-elec",
+        "store_type": "physical",
+        "category": "Electronics",
+        "county": "Nairobi",
+        "subcounty": "Westlands",
+        "country": "Kenya",
+        "location_description": null,
+        "description": null,
+        "is_active": true,
+        "accepting_orders": true,
+        "rating": null,
+        "rating_reviews": 0,
+        "created_at": "2026-12-25T16:22:40.842267Z",
+        "updated_at": "2026-12-25T16:22:41.057324Z",
+        "deleted_at": null,
+        "owner": {
+          "id": "57d2a5ea-bbe4-4e26-8b53-08dd3206ded2",
+          "name": "Trader 6c04d5a4b3c7",
+          "email": "6c04d5a4b3c7@phase2.test",
+          "phone": "+25476c04d5a4b",
+          "account_status": "active",
+          "is_flagged": false,
+          "trust_score": 100
+        },
+        "admin_status": "suspended",
+        "suspended": true,
+        "admin_status_reason": "Counterfeit complaint investigation",
+        "admin_suspended_until": null,
+        "admin_status_changed_at": "2026-12-25T16:22:41.057324Z",
+        "admin_status_changed_by": "77809aeb-fef7-44d0-87c3-9a91d62f856f",
+        "admin_orders_paused": false,
+        "admin_orders_pause_reason": null,
+        "admin_orders_paused_at": "2026-12-25T16:22:41.004236Z",
+        "admin_orders_paused_by": "77809aeb-fef7-44d0-87c3-9a91d62f856f",
+        "moderation_version": 5,
+        "counts": {
+          "listings": 1,
+          "active_listings": 1,
+          "orders": 1,
+          "open_orders": 1,
+          "completed_orders": 0,
+          "problem_orders": 0,
+          "complaints": 0
+        },
+        "last_order_at": "2026-12-25T16:22:40.876489Z",
+        "last_listing_at": "2026-12-25T16:22:40.862143Z",
+        "signals": [
+          "suspended",
+          "suspicious"
+        ],
+        "inactive": false,
+        "suspicious": true
+      },
+      "performance": {
+        "by_status": {
+          "submitted": 1
+        },
+        "total_orders": 1,
+        "completed_orders": 0,
+        "declined_orders": 0,
+        "cancelled_orders": 0,
+        "open_orders": 1,
+        "completed_total_minor": 0,
+        "currency": "KES",
+        "note": "Completed order totals are sums of agreed order values, not escrow balances or revenue."
+      },
+      "recent_listings": [
+        {
+          "id": "b6037139-e121-444a-8c7c-a456303c3f60",
+          "name": "iPhone 13 Pro",
+          "price": 15000.0,
+          "status": "active",
+          "category": "Electronics",
+          "views": 42,
+          "is_featured": false,
+          "moderation_state": "visible",
+          "restricted_until": null,
+          "created_at": "2026-12-25T16:22:40.862143Z"
+        }
+      ],
+      "complaints": [],
+      "moderation_history": [
+        {
+          "id": "d3e4030e-c666-4d65-8b48-e9d499faf864",
+          "action": "suspend",
+          "from_state": {
+            "admin_status": "active",
+            "suspended": false,
+            "admin_status_reason": null,
+            "admin_suspended_until": null,
+            "admin_status_changed_at": null,
+            "admin_status_changed_by": null,
+            "admin_orders_paused": false,
+            "admin_orders_pause_reason": null,
+            "admin_orders_paused_at": "2026-12-25T16:22:41.004236Z",
+            "admin_orders_paused_by": "77809aeb-fef7-44d0-87c3-9a91d62f856f",
+            "moderation_version": 4
+          },
+          "to_state": {
+            "admin_status": "suspended",
+            "suspended": true,
+            "admin_status_reason": "Counterfeit complaint investigation",
+            "admin_suspended_until": null,
+            "admin_status_changed_at": "2026-12-25T16:22:41.057324Z",
+            "admin_status_changed_by": "77809aeb-fef7-44d0-87c3-9a91d62f856f",
+            "admin_orders_paused": false,
+            "admin_orders_pause_reason": null,
+            "admin_orders_paused_at": "2026-12-25T16:22:41.004236Z",
+            "admin_orders_paused_by": "77809aeb-fef7-44d0-87c3-9a91d62f856f",
+            "moderation_version": 5
+          },
+          "reason": "Counterfeit complaint investigation",
+          "notes": null,
+          "actor_id": "77809aeb-fef7-44d0-87c3-9a91d62f856f",
+          "version": 5,
+          "created_at": "2026-12-25T16:22:41.057324Z",
+          "actor_name": "Trader 07c56780b31c"
+        },
+        {
+          "id": "89bde114-6f66-41a8-927e-c5d19939509d",
+          "action": "note",
+          "from_state": {
+            "admin_status": "active",
+            "suspended": false,
+            "admin_status_reason": null,
+            "admin_suspended_until": null,
+            "admin_status_changed_at": null,
+            "admin_status_changed_by": null,
+            "admin_orders_paused": false,
+            "admin_orders_pause_reason": null,
+            "admin_orders_paused_at": "2026-12-25T16:22:41.004236Z",
+            "admin_orders_paused_by": "77809aeb-fef7-44d0-87c3-9a91d62f856f",
+            "moderation_version": 3
+          },
+          "to_state": {
+            "admin_status": "active",
+            "suspended": false,
+            "admin_status_reason": null,
+            "admin_suspended_until": null,
+            "admin_status_changed_at": null,
+            "admin_status_changed_by": null,
+            "admin_orders_paused": false,
+            "admin_orders_pause_reason": null,
+            "admin_orders_paused_at": "2026-12-25T16:22:41.004236Z",
+            "admin_orders_paused_by": "77809aeb-fef7-44d0-87c3-9a91d62f856f",
+            "moderation_version": 4
+          },
+          "reason": "Checked ownership documents",
+          "notes": "All clear",
+          "actor_id": "77809aeb-fef7-44d0-87c3-9a91d62f856f",
+          "version": 4,
+          "created_at": "2026-12-25T16:22:41.027091Z",
+          "actor_name": "Trader 07c56780b31c"
+        },
+        {
+          "id": "645bbf5e-b6ba-4c33-962a-86bae2482be7",
+          "action": "resume_orders",
+          "from_state": {
+            "admin_status": "active",
+            "suspended": false,
+            "admin_status_reason": null,
+            "admin_suspended_until": null,
+            "admin_status_changed_at": null,
+            "admin_status_changed_by": null,
+            "admin_orders_paused": true,
+            "admin_orders_pause_reason": "Stock audit in progress",
+            "admin_orders_paused_at": "2026-12-25T16:22:40.972468Z",
+            "admin_orders_paused_by": "77809aeb-fef7-44d0-87c3-9a91d62f856f",
+            "moderation_version": 2
+          },
+          "to_state": {
+            "admin_status": "active",
+            "suspended": false,
+            "admin_status_reason": null,
+            "admin_suspended_until": null,
+            "admin_status_changed_at": null,
+            "admin_status_changed_by": null,
+            "admin_orders_paused": false,
+            "admin_orders_pause_reason": null,
+            "admin_orders_paused_at": "2026-12-25T16:22:41.004236Z",
+            "admin_orders_paused_by": "77809aeb-fef7-44d0-87c3-9a91d62f856f",
+            "moderation_version": 3
+          },
+          "reason": "Audit complete",
+          "notes": null,
+          "actor_id": "77809aeb-fef7-44d0-87c3-9a91d62f856f",
+          "version": 3,
+          "created_at": "2026-12-25T16:22:41.004236Z",
+          "actor_name": "Trader 07c56780b31c"
+        },
+        {
+          "id": "10ffd14e-12f4-4b74-9c3a-76ec61d578d0",
+          "action": "pause_orders",
+          "from_state": {
+            "admin_status": "active",
+            "suspended": false,
+            "admin_status_reason": null,
+            "admin_suspended_until": null,
+            "admin_status_changed_at": null,
+            "admin_status_changed_by": null,
+            "admin_orders_paused": false,
+            "admin_orders_pause_reason": null,
+            "admin_orders_paused_at": null,
+            "admin_orders_paused_by": null,
+            "moderation_version": 1
+          },
+          "to_state": {
+            "admin_status": "active",
+            "suspended": false,
+            "admin_status_reason": null,
+            "admin_suspended_until": null,
+            "admin_status_changed_at": null,
+            "admin_status_changed_by": null,
+            "admin_orders_paused": true,
+            "admin_orders_pause_reason": "Stock audit in progress",
+            "admin_orders_paused_at": "2026-12-25T16:22:40.972468Z",
+            "admin_orders_paused_by": "77809aeb-fef7-44d0-87c3-9a91d62f856f",
+            "moderation_version": 2
+          },
+          "reason": "Stock audit in progress",
+          "notes": null,
+          "actor_id": "77809aeb-fef7-44d0-87c3-9a91d62f856f",
+          "version": 2,
+          "created_at": "2026-12-25T16:22:40.972468Z",
+          "actor_name": "Trader 07c56780b31c"
+        }
+      ],
+      "generated_at": "2026-12-25T16:22:41.077611Z"
+    },
+    "event": {
+      "id": "d3e4030e-c666-4d65-8b48-e9d499faf864",
+      "action": "suspend",
+      "from_state": {
+        "admin_status": "active",
+        "suspended": false,
+        "admin_status_reason": null,
+        "admin_suspended_until": null,
+        "admin_status_changed_at": null,
+        "admin_status_changed_by": null,
+        "admin_orders_paused": false,
+        "admin_orders_pause_reason": null,
+        "admin_orders_paused_at": "2026-12-25T16:22:41.004236Z",
+        "admin_orders_paused_by": "77809aeb-fef7-44d0-87c3-9a91d62f856f",
+        "moderation_version": 4
+      },
+      "to_state": {
+        "admin_status": "suspended",
+        "suspended": true,
+        "admin_status_reason": "Counterfeit complaint investigation",
+        "admin_suspended_until": null,
+        "admin_status_changed_at": "2026-12-25T16:22:41.057324Z",
+        "admin_status_changed_by": "77809aeb-fef7-44d0-87c3-9a91d62f856f",
+        "admin_orders_paused": false,
+        "admin_orders_pause_reason": null,
+        "admin_orders_paused_at": "2026-12-25T16:22:41.004236Z",
+        "admin_orders_paused_by": "77809aeb-fef7-44d0-87c3-9a91d62f856f",
+        "moderation_version": 5
+      },
+      "reason": "Counterfeit complaint investigation",
+      "notes": null,
+      "actor_id": "77809aeb-fef7-44d0-87c3-9a91d62f856f",
+      "version": 5,
+      "created_at": "2026-12-25T16:22:41.057324Z"
+    },
+    "version": 5,
+    "approval_required": false
+  },
+  "listingsList": {
+    "items": [
+      {
+        "id": "b6037139-e121-444a-8c7c-a456303c3f60",
+        "name": "iPhone 13 Pro",
+        "description": "A clean phone",
+        "category": "Electronics",
+        "subcategory_id": null,
+        "condition": null,
+        "price": 15000.0,
+        "price_unit": null,
+        "currency": "KES",
+        "status": "active",
+        "listing_type": "direct",
+        "location_name": "Westlands, Nairobi",
+        "location_county": null,
+        "location_subcounty": null,
+        "views": 42,
+        "quantity": null,
+        "stock_reserved": 0,
+        "is_featured": false,
+        "featured_until": null,
+        "created_at": "2026-12-25T16:22:40.862143Z",
+        "moderation_state": "visible",
+        "admin_hidden": false,
+        "admin_hidden_reason": null,
+        "restricted_until": null,
+        "restriction_reason": null,
+        "moderation_reason": null,
+        "moderation_version": 1,
+        "moderation_reason_label": null,
+        "complaints_count": 0,
+        "seller": {
+          "id": "57d2a5ea-bbe4-4e26-8b53-08dd3206ded2",
+          "name": "Trader 6c04d5a4b3c7",
+          "email": "6c04d5a4b3c7@phase2.test",
+          "phone": "+25476c04d5a4b",
+          "account_status": "active",
+          "trust_score": 100
+        },
+        "store": {
+          "id": "5c3a43e0-d6f9-4bcb-a74e-98ebae122cfb",
+          "name": "Sunbird Electronics",
+          "slug": "sunbird-elec",
+          "owner_id": "57d2a5ea-bbe4-4e26-8b53-08dd3206ded2",
+          "admin_status": "active"
+        }
+      }
+    ],
+    "total": 1,
+    "limit": 50,
+    "offset": 0,
+    "generated_at": "2026-12-25T16:22:41.132189Z"
+  },
+  "listingDetail": {
+    "listing": {
+      "id": "b6037139-e121-444a-8c7c-a456303c3f60",
+      "name": "iPhone 13 Pro",
+      "description": "A clean phone",
+      "category": "Electronics",
+      "subcategory_id": null,
+      "condition": null,
+      "price": 15000.0,
+      "price_unit": null,
+      "currency": "KES",
+      "status": "active",
+      "listing_type": "direct",
+      "location_name": "Westlands, Nairobi",
+      "location_county": null,
+      "location_subcounty": null,
+      "views": 42,
+      "quantity": null,
+      "stock_reserved": 0,
+      "is_featured": false,
+      "featured_until": null,
+      "created_at": "2026-12-25T16:22:40.862143Z",
+      "moderation_state": "visible",
+      "admin_hidden": false,
+      "admin_hidden_reason": null,
+      "restricted_until": null,
+      "restriction_reason": null,
+      "moderation_reason": null,
+      "moderation_version": 1,
+      "moderation_reason_label": null,
+      "complaints_count": 0,
+      "seller": {
+        "id": "57d2a5ea-bbe4-4e26-8b53-08dd3206ded2",
+        "name": "Trader 6c04d5a4b3c7",
+        "email": "6c04d5a4b3c7@phase2.test",
+        "phone": "+25476c04d5a4b",
+        "account_status": "active",
+        "trust_score": 100
+      },
+      "store": {
+        "id": "5c3a43e0-d6f9-4bcb-a74e-98ebae122cfb",
+        "name": "Sunbird Electronics",
+        "slug": "sunbird-elec",
+        "owner_id": "57d2a5ea-bbe4-4e26-8b53-08dd3206ded2",
+        "admin_status": "active"
+      }
+    },
+    "seller": {
+      "id": "57d2a5ea-bbe4-4e26-8b53-08dd3206ded2",
+      "name": "Trader 6c04d5a4b3c7",
+      "email": "6c04d5a4b3c7@phase2.test",
+      "phone": "+25476c04d5a4b",
+      "account_status": "active",
+      "is_flagged": false
+    },
+    "store": {
+      "id": "5c3a43e0-d6f9-4bcb-a74e-98ebae122cfb",
+      "name": "Sunbird Electronics",
+      "slug": "sunbird-elec",
+      "admin_status": "active"
+    },
+    "complaints": [],
+    "moderation_history": [],
+    "modification_history": [],
+    "featured_placements": [],
+    "repeat_offender_signals": {
+      "seller_moderated_listings_90d": 0,
+      "seller_complaints_total": 0,
+      "flagged_repeat_offender": false
+    },
+    "generated_at": "2026-12-25T16:22:41.161383Z"
+  },
+  "listingActionOut": {
+    "listing": {
+      "id": "b6037139-e121-444a-8c7c-a456303c3f60",
+      "name": "iPhone 13 Pro",
+      "description": "A clean phone",
+      "category": "Electronics",
+      "subcategory_id": null,
+      "condition": null,
+      "price": 15000.0,
+      "price_unit": null,
+      "currency": "KES",
+      "status": "active",
+      "listing_type": "direct",
+      "location_name": "Westlands, Nairobi",
+      "location_county": null,
+      "location_subcounty": null,
+      "views": 42,
+      "quantity": null,
+      "stock_reserved": 0,
+      "is_featured": false,
+      "featured_until": null,
+      "created_at": "2026-12-25T16:22:40.862143Z",
+      "moderation_state": "restricted",
+      "admin_hidden": true,
+      "admin_hidden_reason": "Temporary price verification",
+      "restricted_until": "2026-12-25T18:22:41.221804Z",
+      "restriction_reason": "Temporary price verification",
+      "moderation_reason": "Temporary price verification",
+      "moderation_version": 3,
+      "moderation_reason_label": "Temporary price verification",
+      "complaints_count": 0,
+      "seller": {
+        "id": "57d2a5ea-bbe4-4e26-8b53-08dd3206ded2",
+        "name": "Trader 6c04d5a4b3c7",
+        "email": "6c04d5a4b3c7@phase2.test",
+        "phone": "+25476c04d5a4b",
+        "account_status": "active",
+        "trust_score": 100
+      },
+      "store": {
+        "id": "5c3a43e0-d6f9-4bcb-a74e-98ebae122cfb",
+        "name": "Sunbird Electronics",
+        "slug": "sunbird-elec",
+        "owner_id": "57d2a5ea-bbe4-4e26-8b53-08dd3206ded2",
+        "admin_status": "active"
+      }
+    },
+    "detail": {
+      "listing": {
+        "id": "b6037139-e121-444a-8c7c-a456303c3f60",
+        "name": "iPhone 13 Pro",
+        "description": "A clean phone",
+        "category": "Electronics",
+        "subcategory_id": null,
+        "condition": null,
+        "price": 15000.0,
+        "price_unit": null,
+        "currency": "KES",
+        "status": "active",
+        "listing_type": "direct",
+        "location_name": "Westlands, Nairobi",
+        "location_county": null,
+        "location_subcounty": null,
+        "views": 42,
+        "quantity": null,
+        "stock_reserved": 0,
+        "is_featured": false,
+        "featured_until": null,
+        "created_at": "2026-12-25T16:22:40.862143Z",
+        "moderation_state": "restricted",
+        "admin_hidden": true,
+        "admin_hidden_reason": "Temporary price verification",
+        "restricted_until": "2026-12-25T18:22:41.221804Z",
+        "restriction_reason": "Temporary price verification",
+        "moderation_reason": "Temporary price verification",
+        "moderation_version": 3,
+        "moderation_reason_label": "Temporary price verification",
+        "complaints_count": 0,
+        "seller": {
+          "id": "57d2a5ea-bbe4-4e26-8b53-08dd3206ded2",
+          "name": "Trader 6c04d5a4b3c7",
+          "email": "6c04d5a4b3c7@phase2.test",
+          "phone": "+25476c04d5a4b",
+          "account_status": "active",
+          "trust_score": 100
+        },
+        "store": {
+          "id": "5c3a43e0-d6f9-4bcb-a74e-98ebae122cfb",
+          "name": "Sunbird Electronics",
+          "slug": "sunbird-elec",
+          "owner_id": "57d2a5ea-bbe4-4e26-8b53-08dd3206ded2",
+          "admin_status": "active"
+        }
+      },
+      "seller": {
+        "id": "57d2a5ea-bbe4-4e26-8b53-08dd3206ded2",
+        "name": "Trader 6c04d5a4b3c7",
+        "email": "6c04d5a4b3c7@phase2.test",
+        "phone": "+25476c04d5a4b",
+        "account_status": "active",
+        "is_flagged": false
+      },
+      "store": {
+        "id": "5c3a43e0-d6f9-4bcb-a74e-98ebae122cfb",
+        "name": "Sunbird Electronics",
+        "slug": "sunbird-elec",
+        "admin_status": "active"
+      },
+      "complaints": [],
+      "moderation_history": [
+        {
+          "id": "b1acbed3-0675-42de-9fe9-c6cff9ef4741",
+          "action": "restrict",
+          "from_state": {
+            "moderation_state": "visible",
+            "admin_hidden": false,
+            "restricted_until": null
+          },
+          "to_state": {
+            "moderation_state": "restricted",
+            "admin_hidden": true,
+            "restricted_until": "2026-12-25T18:22:41.221804Z"
+          },
+          "reason": "Temporary price verification",
+          "notes": null,
+          "actor_id": "77809aeb-fef7-44d0-87c3-9a91d62f856f",
+          "version": 3,
+          "created_at": "2026-12-25T16:22:41.230153Z",
+          "restricted_until": "2026-12-25T18:22:41.221804Z",
+          "actor_name": "Trader 07c56780b31c"
+        },
+        {
+          "id": "ece78a0b-a4be-431f-a072-97a3b114506d",
+          "action": "note",
+          "from_state": {
+            "moderation_state": "visible",
+            "admin_hidden": false,
+            "restricted_until": null
+          },
+          "to_state": {
+            "moderation_state": "visible",
+            "admin_hidden": false,
+            "restricted_until": null
+          },
+          "reason": "Reviewing seller images",
+          "notes": null,
+          "actor_id": "77809aeb-fef7-44d0-87c3-9a91d62f856f",
+          "version": 2,
+          "created_at": "2026-12-25T16:22:41.185461Z",
+          "restricted_until": null,
+          "actor_name": "Trader 07c56780b31c"
+        }
+      ],
+      "modification_history": [
+        {
+          "id": "6c70fffe-0c20-4340-b6b2-fffdce5a74ff",
+          "action": "listing_restrict",
+          "actor_id": "77809aeb-fef7-44d0-87c3-9a91d62f856f",
+          "detail": "Temporary price verification | {\"after\": {\"admin_hidden\": true, \"moderation_state\": \"restricted\", \"restricted_until\": \"2026-12-25T18:22:41.221804Z\"}, \"before\": {\"admin_hidden\": false, \"moderation_state\": \"visible\", \"restricted_until\": null}}",
+          "created_at": "2026-12-25T16:22:41.232212Z"
+        },
+        {
+          "id": "c3044df5-b10e-4817-88f5-7c7304fc2303",
+          "action": "listing_note",
+          "actor_id": "77809aeb-fef7-44d0-87c3-9a91d62f856f",
+          "detail": "Reviewing seller images | {\"after\": {\"admin_hidden\": false, \"moderation_state\": \"visible\", \"restricted_until\": null}, \"before\": {\"admin_hidden\": false, \"moderation_state\": \"visible\", \"restricted_until\": null}}",
+          "created_at": "2026-12-25T16:22:41.187522Z"
+        }
+      ],
+      "featured_placements": [],
+      "repeat_offender_signals": {
+        "seller_moderated_listings_90d": 1,
+        "seller_complaints_total": 0,
+        "flagged_repeat_offender": false
+      },
+      "generated_at": "2026-12-25T16:22:41.248265Z"
+    },
+    "version": 3,
+    "approval_required": false
+  },
+  "featuredList": {
+    "items": [
+      {
+        "id": "600bf2f8-8b4e-44c5-a34d-2849d5cc80a6",
+        "listing_id": "b6037139-e121-444a-8c7c-a456303c3f60",
+        "starts_at": "2026-12-25T16:22:41.372410Z",
+        "expires_at": "2026-12-28T16:22:41.364057Z",
+        "reason": "Editorial launch highlight",
+        "status": "active",
+        "effective_status": "active",
+        "created_by": "77809aeb-fef7-44d0-87c3-9a91d62f856f",
+        "created_at": "2026-12-25T16:22:41.372410Z",
+        "removed_by": null,
+        "removed_at": null,
+        "removal_reason": null,
+        "listing": {
+          "id": "b6037139-e121-444a-8c7c-a456303c3f60",
+          "name": "iPhone 13 Pro",
+          "status": "active",
+          "seller_id": "57d2a5ea-bbe4-4e26-8b53-08dd3206ded2",
+          "store_id": "5c3a43e0-d6f9-4bcb-a74e-98ebae122cfb",
+          "is_featured": true,
+          "views": 42
+        }
+      }
+    ],
+    "total": 1,
+    "limit": 50,
+    "offset": 0,
+    "active_count": 1,
+    "policy": "Editorial placements set is_featured and featured_until only. Organic ranking inputs such as views are never modified.",
+    "generated_at": "2026-12-25T16:22:41.398588Z"
+  },
+  "featuredCreateOut": {
+    "placement": {
+      "id": "600bf2f8-8b4e-44c5-a34d-2849d5cc80a6",
+      "listing_id": "b6037139-e121-444a-8c7c-a456303c3f60",
+      "starts_at": "2026-12-25T16:22:41.372410Z",
+      "expires_at": "2026-12-28T16:22:41.364057Z",
+      "reason": "Editorial launch highlight",
+      "status": "active",
+      "effective_status": "active",
+      "created_by": "77809aeb-fef7-44d0-87c3-9a91d62f856f",
+      "created_at": "2026-12-25T16:22:41.372410Z",
+      "removed_by": null,
+      "removed_at": null,
+      "removal_reason": null
+    },
+    "approval_required": false
+  },
+  "ordersList": {
+    "items": [
+      {
+        "id": "5ce42b6f-a999-4d7c-98b4-4ed655aa065b",
+        "reference": "BK-050B4451",
+        "status": "submitted",
+        "status_label": "Waiting for the store to reply",
+        "revision": 1,
+        "currency": "KES",
+        "requested_subtotal_minor": 1500000,
+        "total_minor": null,
+        "display_total_minor": 1500000,
+        "fulfilment": "delivery",
+        "store": {
+          "id": "5c3a43e0-d6f9-4bcb-a74e-98ebae122cfb",
+          "name": "Sunbird Electronics",
+          "slug": "sunbird-elec"
+        },
+        "buyer": {
+          "id": "3ef33ff1-0aea-436e-8212-e4e48657b534",
+          "name": "Trader a88376d95f82"
+        },
+        "seller": {
+          "id": "57d2a5ea-bbe4-4e26-8b53-08dd3206ded2",
+          "name": "Trader 6c04d5a4b3c7"
+        },
+        "item_count": 1,
+        "item_units": 1,
+        "payment_arrangement": null,
+        "payment_provider": null,
+        "problem_reported_at": null,
+        "payment_deadline_at": null,
+        "payment_deadline_passed_at": null,
+        "expires_at": null,
+        "created_at": "2026-12-25T16:22:40.876489Z",
+        "updated_at": "2026-12-25T16:22:40.876495Z",
+        "investigation": null
+      }
+    ],
+    "total": 1,
+    "limit": 50,
+    "offset": 0,
+    "view": "all",
+    "view_counts": {
+      "all": 1,
+      "pending_seller_response": 1,
+      "accepted": 0,
+      "declined": 0,
+      "seller_proposals": 0,
+      "awaiting_buyer_confirmation": 0,
+      "preparing": 0,
+      "dispatched": 0,
+      "completed": 0,
+      "cancelled_or_expired": 0,
+      "investigation": 0,
+      "payment_problems": 0
+    },
+    "generated_at": "2026-12-25T16:22:41.454064Z"
+  },
+  "orderDetail": {
+    "id": "5ce42b6f-a999-4d7c-98b4-4ed655aa065b",
+    "reference": "BK-050B4451",
+    "status": "submitted",
+    "status_label": "Waiting for the store to reply",
+    "revision": 1,
+    "currency": "KES",
+    "requested_subtotal_minor": 1500000,
+    "total_minor": null,
+    "display_total_minor": 1500000,
+    "fulfilment": "delivery",
+    "store": {
+      "id": "5c3a43e0-d6f9-4bcb-a74e-98ebae122cfb",
+      "name": "Sunbird Electronics",
+      "slug": "sunbird-elec",
+      "owner_id": "57d2a5ea-bbe4-4e26-8b53-08dd3206ded2",
+      "admin_status": "active",
+      "admin_orders_paused": false
+    },
+    "buyer": {
+      "id": "3ef33ff1-0aea-436e-8212-e4e48657b534",
+      "name": "Trader a88376d95f82",
+      "email": "a88376d95f82@phase2.test",
+      "phone": "+2547a88376d95",
+      "account_status": "active",
+      "trust_score": 100,
+      "is_verified": false
+    },
+    "seller": {
+      "id": "57d2a5ea-bbe4-4e26-8b53-08dd3206ded2",
+      "name": "Trader 6c04d5a4b3c7",
+      "email": "6c04d5a4b3c7@phase2.test",
+      "phone": "+25476c04d5a4b",
+      "account_status": "active",
+      "trust_score": 100,
+      "is_verified": false
+    },
+    "item_count": 1,
+    "item_units": 1,
+    "payment_arrangement": null,
+    "payment_provider": null,
+    "problem_reported_at": null,
+    "payment_deadline_at": null,
+    "payment_deadline_passed_at": null,
+    "expires_at": null,
+    "created_at": "2026-12-25T16:22:40.876489Z",
+    "updated_at": "2026-12-25T16:22:40.876495Z",
+    "investigation": null,
+    "items": [
+      {
+        "id": "88ca6c54-94bc-4be8-ae97-8cf9374fcd9f",
+        "listing_id": "b6037139-e121-444a-8c7c-a456303c3f60",
+        "name": "Phone",
+        "price_unit": "piece",
+        "requested_quantity": 1,
+        "requested_unit_price_minor": 1500000,
+        "proposed_quantity": null,
+        "proposed_unit_price_minor": null,
+        "final_quantity": null,
+        "final_unit_price_minor": null,
+        "reserved_quantity": 0,
+        "deducted_quantity": 0,
+        "stock_state": "none",
+        "listing": {
+          "id": "b6037139-e121-444a-8c7c-a456303c3f60",
+          "name": "iPhone 13 Pro",
+          "status": "active",
+          "is_featured": false
+        }
+      }
+    ],
+    "totals": {
+      "requested_subtotal_minor": 1500000,
+      "seller_subtotal_minor": null,
+      "delivery_fee_minor": null,
+      "total_minor": null,
+      "currency": "KES",
+      "agreed": false
+    },
+    "fulfilment_detail": {
+      "method": "delivery",
+      "requested_method": "delivery",
+      "address": null,
+      "contact_phone": null,
+      "note": null,
+      "dispatch_note": null
+    },
+    "buyer_note": null,
+    "seller_note": null,
+    "decline_reason": null,
+    "cancel_reason": null,
+    "cancelled_by": null,
+    "problem": null,
+    "payment": {
+      "arrangement": null,
+      "provider": null,
+      "selected_by": null,
+      "selected_by_role": null,
+      "selected_at": null,
+      "is_verified_payment": false,
+      "notice": "Payment reports are statements by the buyer or seller. BROKA does not hold, verify, release, transfer or refund these funds.",
+      "reports": []
+    },
+    "payment_deadline": {
+      "deadline_at": null,
+      "passed_at": null,
+      "resolution_until": null,
+      "extension_count": 0,
+      "extension_requested_at": null,
+      "escrow_initiated_reported_at": null,
+      "history": []
+    },
+    "inventory_reservations": {
+      "current": [
+        {
+          "item_id": "88ca6c54-94bc-4be8-ae97-8cf9374fcd9f",
+          "stock_state": "none",
+          "reserved_quantity": 0,
+          "deducted_quantity": 0
+        }
+      ],
+      "derived_history": [],
+      "note": "Derived from order lifecycle events and current stock columns. Admin actions never override reservations."
+    },
+    "seller_proposals": [],
+    "buyer_confirmations": [],
+    "timeline": [],
+    "conversation": {
+      "available": true,
+      "scope": "Store-wide buyer conversation with this shop (messages are not order-specific).",
+      "messages": []
+    },
+    "notifications": [],
+    "investigation_notes": [],
+    "related": {
+      "buyer_id": "3ef33ff1-0aea-436e-8212-e4e48657b534",
+      "seller_id": "57d2a5ea-bbe4-4e26-8b53-08dd3206ded2",
+      "store_id": "5c3a43e0-d6f9-4bcb-a74e-98ebae122cfb",
+      "store_admin": "/admin/marketplace/stores/5c3a43e0-d6f9-4bcb-a74e-98ebae122cfb",
+      "store_public": "/stores/5c3a43e0-d6f9-4bcb-a74e-98ebae122cfb",
+      "buyer_admin": "/users/3ef33ff1-0aea-436e-8212-e4e48657b534",
+      "seller_admin": "/users/57d2a5ea-bbe4-4e26-8b53-08dd3206ded2"
+    },
+    "policy": "Investigation actions never impersonate buyers or sellers, never confirm payments, never move escrowed funds and never change order status, stock or lifecycle.",
+    "generated_at": "2026-12-25T16:22:41.632003Z"
+  },
+  "orderActionOut": {
+    "order": {
+      "id": "5ce42b6f-a999-4d7c-98b4-4ed655aa065b",
+      "reference": "BK-050B4451",
+      "status": "submitted",
+      "status_label": "Waiting for the store to reply",
+      "revision": 1,
+      "currency": "KES",
+      "requested_subtotal_minor": 1500000,
+      "total_minor": null,
+      "display_total_minor": 1500000,
+      "fulfilment": "delivery",
+      "store": {
+        "id": "5c3a43e0-d6f9-4bcb-a74e-98ebae122cfb",
+        "name": "Sunbird Electronics",
+        "slug": "sunbird-elec",
+        "owner_id": "57d2a5ea-bbe4-4e26-8b53-08dd3206ded2",
+        "admin_status": "active",
+        "admin_orders_paused": false
+      },
+      "buyer": {
+        "id": "3ef33ff1-0aea-436e-8212-e4e48657b534",
+        "name": "Trader a88376d95f82",
+        "email": "a88376d95f82@phase2.test",
+        "phone": "+2547a88376d95",
+        "account_status": "active",
+        "trust_score": 100,
+        "is_verified": false
+      },
+      "seller": {
+        "id": "57d2a5ea-bbe4-4e26-8b53-08dd3206ded2",
+        "name": "Trader 6c04d5a4b3c7",
+        "email": "6c04d5a4b3c7@phase2.test",
+        "phone": "+25476c04d5a4b",
+        "account_status": "active",
+        "trust_score": 100,
+        "is_verified": false
+      },
+      "item_count": 1,
+      "item_units": 1,
+      "payment_arrangement": null,
+      "payment_provider": null,
+      "problem_reported_at": null,
+      "payment_deadline_at": null,
+      "payment_deadline_passed_at": null,
+      "expires_at": null,
+      "created_at": "2026-12-25T16:22:40.876489Z",
+      "updated_at": "2026-12-25T16:22:40.876495Z",
+      "investigation": {
+        "state": "investigating",
+        "flagged": false,
+        "flag_reason": null,
+        "flagged_at": "2026-12-25T16:22:41.984246Z",
+        "flagged_by": "77809aeb-fef7-44d0-87c3-9a91d62f856f",
+        "escalated": true,
+        "escalation_note": "Admin action escalate reason",
+        "restriction_kind": "payment_review",
+        "restriction_reason": "Admin action restrict reason",
+        "restricted_at": "2026-12-25T16:22:42.072208Z",
+        "restriction_active": true,
+        "resolution": null,
+        "resolution_note": null,
+        "resolved_at": null,
+        "resolved_by": null,
+        "version": 6,
+        "updated_at": "2026-12-25T16:22:42.072208Z"
+      },
+      "items": [
+        {
+          "id": "88ca6c54-94bc-4be8-ae97-8cf9374fcd9f",
+          "listing_id": "b6037139-e121-444a-8c7c-a456303c3f60",
+          "name": "Phone",
+          "price_unit": "piece",
+          "requested_quantity": 1,
+          "requested_unit_price_minor": 1500000,
+          "proposed_quantity": null,
+          "proposed_unit_price_minor": null,
+          "final_quantity": null,
+          "final_unit_price_minor": null,
+          "reserved_quantity": 0,
+          "deducted_quantity": 0,
+          "stock_state": "none",
+          "listing": {
+            "id": "b6037139-e121-444a-8c7c-a456303c3f60",
+            "name": "iPhone 13 Pro",
+            "status": "active",
+            "is_featured": false
+          }
+        }
+      ],
+      "totals": {
+        "requested_subtotal_minor": 1500000,
+        "seller_subtotal_minor": null,
+        "delivery_fee_minor": null,
+        "total_minor": null,
+        "currency": "KES",
+        "agreed": false
+      },
+      "fulfilment_detail": {
+        "method": "delivery",
+        "requested_method": "delivery",
+        "address": null,
+        "contact_phone": null,
+        "note": null,
+        "dispatch_note": null
+      },
+      "buyer_note": null,
+      "seller_note": null,
+      "decline_reason": null,
+      "cancel_reason": null,
+      "cancelled_by": null,
+      "problem": null,
+      "payment": {
+        "arrangement": null,
+        "provider": null,
+        "selected_by": null,
+        "selected_by_role": null,
+        "selected_at": null,
+        "is_verified_payment": false,
+        "notice": "Payment reports are statements by the buyer or seller. BROKA does not hold, verify, release, transfer or refund these funds.",
+        "reports": []
+      },
+      "payment_deadline": {
+        "deadline_at": null,
+        "passed_at": null,
+        "resolution_until": null,
+        "extension_count": 0,
+        "extension_requested_at": null,
+        "escrow_initiated_reported_at": null,
+        "history": []
+      },
+      "inventory_reservations": {
+        "current": [
+          {
+            "item_id": "88ca6c54-94bc-4be8-ae97-8cf9374fcd9f",
+            "stock_state": "none",
+            "reserved_quantity": 0,
+            "deducted_quantity": 0
+          }
+        ],
+        "derived_history": [],
+        "note": "Derived from order lifecycle events and current stock columns. Admin actions never override reservations."
+      },
+      "seller_proposals": [],
+      "buyer_confirmations": [],
+      "timeline": [],
+      "conversation": {
+        "available": false,
+        "reason": "Requires can_view_order_conversations_admin.",
+        "messages": []
+      },
+      "notifications": [],
+      "investigation_notes": [
+        {
+          "id": "7bdedec8-3a98-420d-9f10-0e8ff2dba1a0",
+          "kind": "restrict",
+          "reason": "Admin action restrict reason",
+          "note": null,
+          "actor_id": "77809aeb-fef7-44d0-87c3-9a91d62f856f",
+          "created_at": "2026-12-25T16:22:42.072208Z"
+        },
+        {
+          "id": "1396b21d-173a-4ac8-b9eb-180a3910b66b",
+          "kind": "escalate",
+          "reason": "Admin action escalate reason",
+          "note": null,
+          "actor_id": "77809aeb-fef7-44d0-87c3-9a91d62f856f",
+          "created_at": "2026-12-25T16:22:42.041110Z"
+        },
+        {
+          "id": "8b62afdd-3541-4502-82e0-ba48009b4c7f",
+          "kind": "unflag",
+          "reason": "Admin action unflag reason",
+          "note": null,
+          "actor_id": "77809aeb-fef7-44d0-87c3-9a91d62f856f",
+          "created_at": "2026-12-25T16:22:42.016926Z"
+        },
+        {
+          "id": "6af4d417-4cb0-4031-8b67-b264ae8cc477",
+          "kind": "flag",
+          "reason": "Admin action flag reason",
+          "note": null,
+          "actor_id": "77809aeb-fef7-44d0-87c3-9a91d62f856f",
+          "created_at": "2026-12-25T16:22:41.984246Z"
+        },
+        {
+          "id": "244ed44c-a6ab-4d84-ac98-a8b9c642f9da",
+          "kind": "note",
+          "reason": "Admin action note reason",
+          "note": "Buyer says seller has not replied",
+          "actor_id": "77809aeb-fef7-44d0-87c3-9a91d62f856f",
+          "created_at": "2026-12-25T16:22:41.951216Z"
+        },
+        {
+          "id": "eadec6cf-64f8-46ed-b66a-121d0fc13734",
+          "kind": "investigate",
+          "reason": "Admin action investigate reason",
+          "note": null,
+          "actor_id": "77809aeb-fef7-44d0-87c3-9a91d62f856f",
+          "created_at": "2026-12-25T16:22:41.919560Z"
+        }
+      ],
+      "related": {
+        "buyer_id": "3ef33ff1-0aea-436e-8212-e4e48657b534",
+        "seller_id": "57d2a5ea-bbe4-4e26-8b53-08dd3206ded2",
+        "store_id": "5c3a43e0-d6f9-4bcb-a74e-98ebae122cfb",
+        "store_admin": "/admin/marketplace/stores/5c3a43e0-d6f9-4bcb-a74e-98ebae122cfb",
+        "store_public": "/stores/5c3a43e0-d6f9-4bcb-a74e-98ebae122cfb",
+        "buyer_admin": "/users/3ef33ff1-0aea-436e-8212-e4e48657b534",
+        "seller_admin": "/users/57d2a5ea-bbe4-4e26-8b53-08dd3206ded2"
+      },
+      "policy": "Investigation actions never impersonate buyers or sellers, never confirm payments, never move escrowed funds and never change order status, stock or lifecycle.",
+      "generated_at": "2026-12-25T16:22:42.094944Z"
+    },
+    "version": 6,
+    "lifecycle_unchanged": true,
+    "approval_required": false
+  },
+  "investigate": {
+    "query": "Sunbird",
+    "groups": {
+      "buyers_sellers": [],
+      "stores": [
+        {
+          "id": "5c3a43e0-d6f9-4bcb-a74e-98ebae122cfb",
+          "label": "Sunbird Electronics",
+          "subtitle": "sunbird-elec \u00b7 Electronics",
+          "href": "/stores/5c3a43e0-d6f9-4bcb-a74e-98ebae122cfb",
+          "meta": "active",
+          "owner_id": "57d2a5ea-bbe4-4e26-8b53-08dd3206ded2"
+        }
+      ],
+      "listings": [],
+      "orders": [
+        {
+          "id": "5ce42b6f-a999-4d7c-98b4-4ed655aa065b",
+          "label": "BK-050B4451 \u00b7 submitted",
+          "subtitle": "KES 15,000.00",
+          "href": "/orders?order=5ce42b6f-a999-4d7c-98b4-4ed655aa065b",
+          "meta": "submitted",
+          "store_id": "5c3a43e0-d6f9-4bcb-a74e-98ebae122cfb",
+          "buyer_id": "3ef33ff1-0aea-436e-8212-e4e48657b534",
+          "seller_id": "57d2a5ea-bbe4-4e26-8b53-08dd3206ded2"
+        }
+      ],
+      "complaints": [],
+      "disputes": [],
+      "notifications": []
+    },
+    "counts": {
+      "buyers_sellers": 0,
+      "stores": 1,
+      "listings": 0,
+      "orders": 1,
+      "complaints": 0,
+      "disputes": 0,
+      "notifications": 0
+    },
+    "total": 2,
+    "generated_at": "2026-12-25T16:22:42.186539Z"
+  },
+  "escrowList": {
+    "items": [
+      {
+        "id": "kenyaescrow",
+        "name": "Kenya Escrow",
+        "status": "under_review",
+        "freshness": "unverified",
+        "needs_review": true,
+        "can_be_approved": false,
+        "version": 0,
+        "stored": false
+      }
+    ],
+    "allowed_domains": [
+      "kenyaescrow.com",
+      "kelele.co.ke",
+      "aminitrust.com",
+      "tumalock.com",
+      "escrowkenya.com",
+      "econfirm.co.ke",
+      "lipasafe.co.ke",
+      "shikilia.co.ke"
+    ]
+  },
+  "escrowDetail": {
+    "record": {
+      "id": "kenyaescrow",
+      "display_name": "Kenya Escrow",
+      "status": "under_review",
+      "tagline": "M-Pesa escrow \u00b7 no account needed \u00b7 fee bands published",
+      "identity": {
+        "legal_entity_name": null,
+        "legal_entity_confirmed": false,
+        "operator_note": "The company that operates this service has not yet been independently confirmed.",
+        "website_url": "https://kenyaescrow.com/",
+        "canonical_domain": "kenyaescrow.com",
+        "contact_email": null,
+        "contact_phone": null,
+        "terms_url": null,
+        "privacy_url": null,
+        "countries": [
+          "KE"
+        ],
+        "confusable_with": [
+          {
+            "name": "Escrow Kenya",
+            "domain": "escrowkenya.com",
+            "note": "A different website. BROKA does not list it. Check the address before you pay."
+          }
+        ],
+        "logo_url": null
+      },
+      "pricing": {
+        "disclosure": "published_tiered",
+        "currency": "KES",
+        "basis": "seller_receives",
+        "commission": {
+          "label": "Escrow fee (percentage plus fixed charge, by amount)",
+          "payer": "buyer",
+          "tiers": [
+            {
+              "min": 50,
+              "max": 100,
+              "percent": "10",
+              "fixed": "10"
+            },
+            {
+              "min": 101,
+              "max": 500,
+              "percent": "10",
+              "fixed": "19"
+            },
+            {
+              "min": 501,
+              "max": 1000,
+              "percent": "6",
+              "fixed": "40"
+            },
+            {
+              "min": 1001,
+              "max": 5000,
+              "percent": "5.4",
+              "fixed": "46"
+            },
+            {
+              "min": 5001,
+              "max": 10000,
+              "percent": "4.7",
+              "fixed": "81"
+            },
+            {
+              "min": 10001,
+              "max": 25000,
+              "percent": "4",
+              "fixed": "151"
+            },
+            {
+              "min": 25001,
+              "max": 50000,
+              "percent": "3.7",
+              "fixed": "226"
+            },
+            {
+              "min": 50001,
+              "max": 100000,
+              "percent": "3.3",
+              "fixed": "440"
+            },
+            {
+              "min": 100001,
+              "max": 150000,
+              "percent": "2.8",
+              "fixed": "955"
+            },
+            {
+              "min": 150001,
+              "max": 200000,
+              "percent": "2.65",
+              "fixed": "1190"
+            },
+            {
+              "min": 200001,
+              "max": 240000,
+              "percent": "0.3",
+              "fixed": "5905"
+            }
+          ]
+        },
+        "processing_fees": [],
+        "payout_fees": [],
+        "absorbs_mpesa_fees": true,
+        "additional_fees_may_apply": null,
+        "source_url": "https://kenyaescrow.com/pricing",
+        "quote_url": "https://kenyaescrow.com/pricing",
+        "last_verified": null,
+        "public_note": "The fee is the seller's amount times the percentage for its band, plus a fixed charge. Its pricing page says users pay no additional M-Pesa transaction charge."
+      },
+      "conditions": {
+        "min_amount": 50,
+        "max_amount": 240000,
+        "amount_basis": "seller_receives",
+        "payment_methods": [
+          "mpesa_stk_push"
+        ],
+        "payout_methods": null,
+        "registration_required": false,
+        "kyc_required": null,
+        "categories": null,
+        "regions": null,
+        "other": [
+          "No account is required.",
+          "It sends SMS and WhatsApp notifications."
+        ]
+      },
+      "protection": {
+        "how_funds_are_held": null,
+        "when_funds_locked": null,
+        "release_conditions": "Its site describes release as controlled by the buyer.",
+        "auto_release": {
+          "can_occur": null,
+          "description": null
+        },
+        "confirmation_window": null,
+        "buyer_protection": null,
+        "seller_protection": null,
+        "dispute_initiation": "Its site advertises a dispute process that is reviewed by people. How a dispute is opened is not recorded here: check its FAQ.",
+        "evidence_required": null,
+        "dispute_timeframe": null,
+        "refund_conditions": null,
+        "cancellation_policy": null,
+        "deposit_insurance": null,
+        "notable_terms": []
+      },
+      "transaction_setup": {
+        "counterparty_fields": {
+          "full_name": "not_required",
+          "phone": "required",
+          "email": "not_required"
+        },
+        "account_registration": {
+          "buyer": false,
+          "seller": false
+        },
+        "notes": [
+          "Its create-deal form asks for the seller's M-Pesa number and yours. It has no field for the other person's name or email.",
+          "Its pages describe the buyer creating the transaction."
+        ]
+      },
+      "trust": {
+        "identity_verification": "pending",
+        "terms_review": "pending",
+        "pricing_review": "pending",
+        "operational_test": "not_started",
+        "last_verified": null,
+        "next_review": null,
+        "sources": [
+          {
+            "label": "Pricing",
+            "url": "https://kenyaescrow.com/pricing"
+          },
+          {
+            "label": "FAQ",
+            "url": "https://kenyaescrow.com/faq"
+          },
+          {
+            "label": "How it works",
+            "url": "https://kenyaescrow.com/how-it-works"
+          }
+        ],
+        "internal_notes": "Research input only; nothing verified.\n- 2026-12-09: the fee bands and the KSh 50 - 240,000 limits above were compared with the live pricing page and matched; that is a reading, not a pricing review (no review has been recorded). The owner's STK test is evidence from that test only: it does not cover release, refund or disputes.\n- transaction_setup was read from the homepage form and FAQ, not from a test transaction. The site has no terms or privacy page at the usual addresses (they return 404): find them before approving.\n- NEVER confuse kenyaescrow.com with escrowkenya.com (suspended). Check every link.\n- Legal operator not identified: find it in the terms/privacy pages or the registry, then set legal_entity_name and legal_entity_confirmed.\n- Fee bands are exactly as in the brief. Continuity check: at each band's first amount, this band's own formula minus the previous band's formula, in KSh, unrounded: 101 +9.00; 501 +0.96; 1,001 -0.01; 5,001 -0.01; 10,001 -0.01; 25,001 -0.00; 50,001 +14.00; 100,001 +15.00; 150,001 +10.00; 200,001 +14.98. A difference near zero means the two bands meet. The other six (101, 501 and the four from 50,001) do not, and may be deliberate M-Pesa step costs or transcription slips: compare every one against the live pricing page before approving.\n- Earlier BROKA research (2026-10) mentioned a small fee for disputes. If a dispute or holding fee exists, additional_fees_may_apply must be true and totals are not comparable.\n- Terms and privacy URLs, contact details and dispute timeframe were not in the brief.",
+        "reviewed_by": null
+      }
+    },
+    "freshness": {
+      "state": "unverified",
+      "pricing": {
+        "state": "unverified",
+        "verified_on": null,
+        "expires_on": null,
+        "days_since_verified": null,
+        "days_until_expiry": null,
+        "label": "Not yet verified by BROKA",
+        "warning": "BROKA has not yet verified this provider's pricing. The figures come from the provider's own public pages. Confirm them on the provider's site before paying."
+      },
+      "record": {
+        "state": "unverified",
+        "verified_on": null,
+        "next_review": null,
+        "label": "Not yet verified by BROKA",
+        "warning": "BROKA has not yet verified this provider's details. They come from the provider's own public pages."
+      },
+      "warnings": [
+        "BROKA has not yet verified this provider's pricing. The figures come from the provider's own public pages. Confirm them on the provider's site before paying.",
+        "BROKA has not yet verified this provider's details. They come from the provider's own public pages."
+      ],
+      "needs_review": true
+    },
+    "approval_blockers": [
+      "identity has not been verified",
+      "the legal entity responsible for the escrow transaction is not confirmed",
+      "the provider's terms have not been reviewed",
+      "pricing has not been reviewed",
+      "pricing has no verification date",
+      "no operational test has passed",
+      "the record has no verification date",
+      "no next review date is set",
+      "the provider's terms URL is missing",
+      "the provider's privacy policy URL is missing"
+    ],
+    "can_be_approved": false,
+    "listed_publicly": true,
+    "version": 0,
+    "revisions": []
+  },
+  "escrowPendingOut": {
+    "ok": true,
+    "approval_required": true,
+    "message": "This sensitive action requires approval by a second authorised administrator.",
+    "approval": {
+      "id": "c74f95ba-f1af-4667-b1ce-c64b8f074c02",
+      "action_type": "escrow.provider_status",
+      "target_type": "escrow_provider",
+      "target_id": "kenyaescrow",
+      "status": "pending",
+      "reason": "Compliance review suspension test",
+      "requested_at": "2026-12-25T16:22:42.387040Z",
+      "expires_at": "2026-12-25T16:52:42.387040Z"
+    }
+  },
+  "escrowCreateOut": {
+    "record": {
+      "id": "test_escrow_1d352e",
+      "display_name": "Test Escrow Provider",
+      "status": "draft",
+      "tagline": "M-Pesa escrow \u00b7 no account needed \u00b7 fee bands published",
+      "identity": {
+        "legal_entity_name": null,
+        "legal_entity_confirmed": false,
+        "operator_note": "The company that operates this service has not yet been independently confirmed.",
+        "website_url": "https://kenyaescrow.com/",
+        "canonical_domain": "kenyaescrow.com",
+        "contact_email": null,
+        "contact_phone": null,
+        "terms_url": null,
+        "privacy_url": null,
+        "countries": [
+          "KE"
+        ],
+        "confusable_with": [
+          {
+            "name": "Escrow Kenya",
+            "domain": "escrowkenya.com",
+            "note": "A different website. BROKA does not list it. Check the address before you pay."
+          }
+        ],
+        "logo_url": null
+      },
+      "pricing": {
+        "disclosure": "published_tiered",
+        "currency": "KES",
+        "basis": "seller_receives",
+        "commission": {
+          "label": "Escrow fee (percentage plus fixed charge, by amount)",
+          "payer": "buyer",
+          "tiers": [
+            {
+              "min": 50,
+              "max": 100,
+              "percent": "10",
+              "fixed": "10"
+            },
+            {
+              "min": 101,
+              "max": 500,
+              "percent": "10",
+              "fixed": "19"
+            },
+            {
+              "min": 501,
+              "max": 1000,
+              "percent": "6",
+              "fixed": "40"
+            },
+            {
+              "min": 1001,
+              "max": 5000,
+              "percent": "5.4",
+              "fixed": "46"
+            },
+            {
+              "min": 5001,
+              "max": 10000,
+              "percent": "4.7",
+              "fixed": "81"
+            },
+            {
+              "min": 10001,
+              "max": 25000,
+              "percent": "4",
+              "fixed": "151"
+            },
+            {
+              "min": 25001,
+              "max": 50000,
+              "percent": "3.7",
+              "fixed": "226"
+            },
+            {
+              "min": 50001,
+              "max": 100000,
+              "percent": "3.3",
+              "fixed": "440"
+            },
+            {
+              "min": 100001,
+              "max": 150000,
+              "percent": "2.8",
+              "fixed": "955"
+            },
+            {
+              "min": 150001,
+              "max": 200000,
+              "percent": "2.65",
+              "fixed": "1190"
+            },
+            {
+              "min": 200001,
+              "max": 240000,
+              "percent": "0.3",
+              "fixed": "5905"
+            }
+          ]
+        },
+        "processing_fees": [],
+        "payout_fees": [],
+        "absorbs_mpesa_fees": true,
+        "additional_fees_may_apply": null,
+        "source_url": "https://kenyaescrow.com/pricing",
+        "quote_url": "https://kenyaescrow.com/pricing",
+        "last_verified": null,
+        "public_note": "The fee is the seller's amount times the percentage for its band, plus a fixed charge. Its pricing page says users pay no additional M-Pesa transaction charge."
+      },
+      "conditions": {
+        "min_amount": 50,
+        "max_amount": 240000,
+        "amount_basis": "seller_receives",
+        "payment_methods": [
+          "mpesa_stk_push"
+        ],
+        "payout_methods": null,
+        "registration_required": false,
+        "kyc_required": null,
+        "categories": null,
+        "regions": null,
+        "other": [
+          "No account is required.",
+          "It sends SMS and WhatsApp notifications."
+        ]
+      },
+      "protection": {
+        "how_funds_are_held": null,
+        "when_funds_locked": null,
+        "release_conditions": "Its site describes release as controlled by the buyer.",
+        "auto_release": {
+          "can_occur": null,
+          "description": null
+        },
+        "confirmation_window": null,
+        "buyer_protection": null,
+        "seller_protection": null,
+        "dispute_initiation": "Its site advertises a dispute process that is reviewed by people. How a dispute is opened is not recorded here: check its FAQ.",
+        "evidence_required": null,
+        "dispute_timeframe": null,
+        "refund_conditions": null,
+        "cancellation_policy": null,
+        "deposit_insurance": null,
+        "notable_terms": []
+      },
+      "transaction_setup": {
+        "counterparty_fields": {
+          "full_name": "not_required",
+          "phone": "required",
+          "email": "not_required"
+        },
+        "account_registration": {
+          "buyer": false,
+          "seller": false
+        },
+        "notes": [
+          "Its create-deal form asks for the seller's M-Pesa number and yours. It has no field for the other person's name or email.",
+          "Its pages describe the buyer creating the transaction."
+        ]
+      },
+      "trust": {
+        "identity_verification": "not_started",
+        "terms_review": "not_started",
+        "pricing_review": "not_started",
+        "operational_test": "not_started",
+        "last_verified": null,
+        "next_review": null,
+        "sources": [
+          {
+            "label": "Pricing",
+            "url": "https://kenyaescrow.com/pricing"
+          },
+          {
+            "label": "FAQ",
+            "url": "https://kenyaescrow.com/faq"
+          },
+          {
+            "label": "How it works",
+            "url": "https://kenyaescrow.com/how-it-works"
+          }
+        ],
+        "internal_notes": "Research input only; nothing verified.\n- 2026-12-09: the fee bands and the KSh 50 - 240,000 limits above were compared with the live pricing page and matched; that is a reading, not a pricing review (no review has been recorded). The owner's STK test is evidence from that test only: it does not cover release, refund or disputes.\n- transaction_setup was read from the homepage form and FAQ, not from a test transaction. The site has no terms or privacy page at the usual addresses (they return 404): find them before approving.\n- NEVER confuse kenyaescrow.com with escrowkenya.com (suspended). Check every link.\n- Legal operator not identified: find it in the terms/privacy pages or the registry, then set legal_entity_name and legal_entity_confirmed.\n- Fee bands are exactly as in the brief. Continuity check: at each band's first amount, this band's own formula minus the previous band's formula, in KSh, unrounded: 101 +9.00; 501 +0.96; 1,001 -0.01; 5,001 -0.01; 10,001 -0.01; 25,001 -0.00; 50,001 +14.00; 100,001 +15.00; 150,001 +10.00; 200,001 +14.98. A difference near zero means the two bands meet. The other six (101, 501 and the four from 50,001) do not, and may be deliberate M-Pesa step costs or transcription slips: compare every one against the live pricing page before approving.\n- Earlier BROKA research (2026-10) mentioned a small fee for disputes. If a dispute or holding fee exists, additional_fees_may_apply must be true and totals are not comparable.\n- Terms and privacy URLs, contact details and dispute timeframe were not in the brief.",
+        "reviewed_by": null
+      }
+    },
+    "freshness": {
+      "state": "unverified",
+      "pricing": {
+        "state": "unverified",
+        "verified_on": null,
+        "expires_on": null,
+        "days_since_verified": null,
+        "days_until_expiry": null,
+        "label": "Not yet verified by BROKA",
+        "warning": "BROKA has not yet verified this provider's pricing. The figures come from the provider's own public pages. Confirm them on the provider's site before paying."
+      },
+      "record": {
+        "state": "unverified",
+        "verified_on": null,
+        "next_review": null,
+        "label": "Not yet verified by BROKA",
+        "warning": "BROKA has not yet verified this provider's details. They come from the provider's own public pages."
+      },
+      "warnings": [
+        "BROKA has not yet verified this provider's pricing. The figures come from the provider's own public pages. Confirm them on the provider's site before paying.",
+        "BROKA has not yet verified this provider's details. They come from the provider's own public pages."
+      ],
+      "needs_review": true
+    },
+    "approval_blockers": [
+      "identity has not been verified",
+      "the legal entity responsible for the escrow transaction is not confirmed",
+      "the provider's terms have not been reviewed",
+      "pricing has not been reviewed",
+      "pricing has no verification date",
+      "no operational test has passed",
+      "the record has no verification date",
+      "no next review date is set",
+      "the provider's terms URL is missing",
+      "the provider's privacy policy URL is missing"
+    ],
+    "can_be_approved": false,
+    "listed_publicly": false,
+    "version": 1
+  }
+}

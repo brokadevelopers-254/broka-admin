@@ -165,7 +165,7 @@ describe("admin proxy security boundaries", () => {
     });
   });
 
-  it("creates production-cost entries using the backend contract without claiming idempotency", async () => {
+  it("creates production-cost entries with the backend's required idempotency key", async () => {
     const path = ["admin", "revenue", "costs", "entries"];
     const body = JSON.stringify({
       service_key: "sms.texin",
@@ -198,8 +198,18 @@ describe("admin proxy security boundaries", () => {
       },
     }), { status: 201, headers: { "content-type": "application/json" } });
 
-    const accepted = await POST(
+    // Creation is transactionally idempotent server-side and now requires the
+    // key; a request without one is refused before it reaches the API.
+    const refused = await POST(
       mutationRequest(body, { contentType: "application/json", path }),
+      context(...path),
+    );
+    expect(refused.status).toBe(400);
+    expect(await refused.json()).toMatchObject({ code: "idempotency_key_required" });
+    expect(state.upstreamCalls).toHaveLength(0);
+
+    const accepted = await POST(
+      mutationRequest(body, { contentType: "application/json", path, idempotencyKey: "cost-entry-key-1" }),
       context(...path),
     );
     expect(accepted.status).toBe(201);
@@ -213,7 +223,7 @@ describe("admin proxy security boundaries", () => {
       token: "access-token",
     });
     const forwardedHeaders = new Headers(state.upstreamCalls[0]?.headers);
-    expect(forwardedHeaders.get("X-Idempotency-Key")).toBeNull();
+    expect(forwardedHeaders.get("X-Idempotency-Key")).toBe("cost-entry-key-1");
   });
 
   it("exports DELETE only for the allowlisted Jarvis conversation path, and never PUT", async () => {

@@ -72,8 +72,8 @@ test("the proxy allowlists exactly POST admin/email/send, and demands an idempot
 });
 
 test("Email Reply is in the navigation and the route manifest, and is not an inbox", async () => {
-  const shell = await readFile(resolve(root, "components/layout/admin-shell.tsx"), "utf8");
-  assert.match(shell, /label: "Email Reply", href: "\/email-reply"/);
+  const primaryNav = await readFile(resolve(root, "lib/navigation/primary.ts"), "utf8");
+  assert.match(primaryNav, /label: "Email Reply", href: "\/email-reply"/);
   const manifest = JSON.parse(await readFile(resolve(root, "public/manus-routes.json"), "utf8"));
   assert.ok(manifest.routes.some((route) => route.path === "/email-reply"), "missing /email-reply in the route manifest");
 

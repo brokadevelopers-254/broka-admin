@@ -18,7 +18,14 @@ export type ApiResource =
   | "userModeration" | "commandCenter"
   | "operations" | "operationsAnomalies" | "reportBuilderCatalog" | "reportBuilderRuns" | "reportBuilderDefinitions" | "reportBuilderRunDetail"
   | "zenoStatus" | "zenoBriefing" | "zenoConversations" | "zenoConversationDetail"
-  | "notifications" | "notificationSenders" | "notificationDetail" | "notificationConfig" | "notificationRecipients";
+  | "notifications" | "notificationSenders" | "notificationDetail" | "notificationConfig" | "notificationRecipients"
+  | "adminAuthStatus" | "adminAuthSessions"
+  | "governanceAdministrators" | "governanceRoles" | "governancePermissionsCatalog"
+  | "governanceSecuritySettings" | "governanceApprovals"
+  | "marketplaceStores" | "marketplaceStoreDetail" | "marketplaceListings" | "marketplaceListingDetail"
+  | "marketplaceFeatured" | "marketplaceOrders" | "marketplaceOrderDetail" | "marketplaceRepeatOffenders"
+  | "marketplaceInvestigate" | "escrowProviders" | "escrowProviderDetail"
+  | "adminGlobalSearch" | "governanceUiPreferences" | "governancePlatformConfig" | "governanceNotificationPrefs";
 
 export type StaticAdminResource = Exclude<
   ApiResource,
@@ -26,6 +33,7 @@ export type StaticAdminResource = Exclude<
   | "listingDetail" | "disputeDetail" | "storeDetail" | "reportDetail" | "feedbackDetail" | "marketListingDetail"
   | "activityUserProfile" | "userModeration" | "reportBuilderRunDetail" | "zenoConversationDetail"
   | "notificationDetail" | "notificationRecipients"
+  | "marketplaceStoreDetail" | "marketplaceListingDetail" | "marketplaceOrderDetail" | "escrowProviderDetail"
 >;
 
 export type AdminActionName = "flag" | "unflag" | "recompute-trust" | "promote-admin" | "revoke-admin" | "resolve-fraud-event";
